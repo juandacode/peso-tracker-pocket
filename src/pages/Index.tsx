@@ -1,11 +1,127 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+
+import { useState } from 'react';
+import { TransactionForm } from '@/components/transactions/TransactionForm';
+import { TransactionList } from '@/components/transactions/TransactionList';
+import { SummaryCards } from '@/components/summary/SummaryCards';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { DollarSign, TrendingUp, PieChart } from 'lucide-react';
+
+export interface Transaction {
+  id: string;
+  date: string;
+  description: string;
+  type: 'compra' | 'retiro';
+  amountUSD: number;
+  dollarPrice: number;
+  totalPesos: number;
+}
 
 const Index = () => {
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+
+  const addTransaction = (transaction: Omit<Transaction, 'id'>) => {
+    const newTransaction: Transaction = {
+      ...transaction,
+      id: Date.now().toString(),
+    };
+    setTransactions(prev => [...prev, newTransaction]);
+  };
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+    <div className="min-h-screen bg-gray-50 p-4">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-8 text-center">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
+            <DollarSign className="h-8 w-8 text-green-600" />
+            Gestor de Inversiones
+          </h1>
+          <p className="text-gray-600">Administra tus inversiones en dólares de forma inteligente</p>
+        </div>
+
+        {/* Summary Cards */}
+        <SummaryCards transactions={transactions} />
+
+        {/* Main Content */}
+        <Tabs defaultValue="transactions" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="transactions" className="flex items-center gap-2">
+              <DollarSign className="h-4 w-4" />
+              Transacciones
+            </TabsTrigger>
+            <TabsTrigger value="charts" className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4" />
+              Gráficos
+            </TabsTrigger>
+            <TabsTrigger value="backup" className="flex items-center gap-2">
+              <PieChart className="h-4 w-4" />
+              Backup
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="transactions" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Transaction Form */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Nueva Transacción</CardTitle>
+                  <CardDescription>
+                    Registra una nueva operación de compra o retiro
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <TransactionForm onSubmit={addTransaction} />
+                </CardContent>
+              </Card>
+
+              {/* Transaction List */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Historial de Transacciones</CardTitle>
+                  <CardDescription>
+                    Visualiza todas tus operaciones registradas
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <TransactionList transactions={transactions} />
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="charts">
+            <Card>
+              <CardHeader>
+                <CardTitle>Análisis Gráfico</CardTitle>
+                <CardDescription>
+                  Visualiza la evolución de tus inversiones
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center text-gray-500 py-8">
+                  Los gráficos se implementarán próximamente
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="backup">
+            <Card>
+              <CardHeader>
+                <CardTitle>Backup y Restauración</CardTitle>
+                <CardDescription>
+                  Exporta e importa tus datos de forma segura
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center text-gray-500 py-8">
+                  Funcionalidad de backup próximamente
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
