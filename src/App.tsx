@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { AuthForm } from "@/components/auth/AuthForm";
+import { SupabaseSetupGuide } from "@/components/setup/SupabaseSetupGuide";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 
@@ -13,6 +14,13 @@ const queryClient = new QueryClient();
 
 const AppContent = () => {
   const { user, loading } = useAuth();
+  
+  // Check if Supabase is properly configured
+  const isSupabaseConnected = (window as any).__supabase_connection_status === 'connected';
+
+  if (!isSupabaseConnected) {
+    return <SupabaseSetupGuide />;
+  }
 
   if (loading) {
     return (
