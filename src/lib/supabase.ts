@@ -37,10 +37,10 @@ if (!supabaseUrl || !supabaseAnonKey) {
   };
   
   // @ts-ignore - Mock client for development
-  window.__supabase_connection_status = 'disconnected';
+  (window as any).__supabase_connection_status = 'disconnected';
   export const supabase = mockClient as any;
 } else {
-  window.__supabase_connection_status = 'connected';
+  (window as any).__supabase_connection_status = 'connected';
   export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 }
 
