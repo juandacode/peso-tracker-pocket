@@ -5,6 +5,8 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
+let supabase: any;
+
 if (!supabaseUrl || !supabaseAnonKey) {
   console.error('❌ Supabase configuration missing!');
   console.log('📋 To fix this:');
@@ -38,11 +40,13 @@ if (!supabaseUrl || !supabaseAnonKey) {
   
   // @ts-ignore - Mock client for development
   (window as any).__supabase_connection_status = 'disconnected';
-  export const supabase = mockClient as any;
+  supabase = mockClient;
 } else {
   (window as any).__supabase_connection_status = 'connected';
-  export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+  supabase = createClient(supabaseUrl, supabaseAnonKey);
 }
+
+export { supabase };
 
 export type Database = {
   public: {
