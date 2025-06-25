@@ -1,0 +1,93 @@
+
+import { useState, useEffect } from 'react';
+import { supabase, Database } from '@/lib/supabase';
+import { useAuth } from './useAuth';
+import { Transaction } from '@/pages/Index';
+
+type DatabaseTransaction = Database['public']['Tables']['transactions']['Row'];
+
+export const useTransactions = () => {
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+
+  // Convert database transaction to app transaction
+  const convertTransaction = (dbTransaction: DatabaseTransaction): Transaction => ({
+    id: dbTransaction.id,
+    date: dbTransaction.fecha_operacion,
+    description: dbTransaction.descripcion || '',
+    type: dbTransaction.tipo_operacion,
+    amountUSD: dbTransaction.monto_usd,
+    dollarPrice: dbTransaction.precio_dolar_cop,
+    totalPesos: dbTransaction.total_pesos_cop,
+  });
+
+  const fetchTransactions = async () => {
+    if (!user) {
+      setTransactions([]);
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from('transactions')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('fecha_operacion', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching transactions:', error);
+        return;
+      }
+
+      const convertedTransactions = data.map(convertTransaction);
+      setTransactions(convertedTransactions);
+    } catch (error) {
+      console.error('Error:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const addTransaction = async (transaction: Omit<Transaction, 'id'>) => {
+    if (!user) return;
+
+    try {
+      const { data, error } = await supabase
+        .from('transactions')
+        .insert({
+          user_id: user.id,
+          fecha_operacion: transaction.date,
+          descripcion: transaction.description,
+          tipo_operacion: transaction.type,
+          monto_usd: transaction.amountUSD,
+          precio_dolar_cop: transaction.dollarPrice,
+          total_pesos_cop: transaction.totalPesos,
+        })
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Error adding transaction:', error);
+        return;
+      }
+
+      const newTransaction = convertTransaction(data);
+      setTransactions(prev => [newTransaction, ...prev]);
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchTransactions();
+  }, [user]);
+
+  return {
+    transactions,
+    loading,
+    addTransaction,
+    refetch: fetchTransactions,
+  };
+};

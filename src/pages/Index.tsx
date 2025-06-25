@@ -1,11 +1,13 @@
 
-import { useState } from 'react';
 import { TransactionForm } from '@/components/transactions/TransactionForm';
 import { TransactionList } from '@/components/transactions/TransactionList';
 import { SummaryCards } from '@/components/summary/SummaryCards';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { DollarSign, TrendingUp, PieChart } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { DollarSign, TrendingUp, PieChart, LogOut } from 'lucide-react';
+import { useTransactions } from '@/hooks/useTransactions';
+import { useAuth } from '@/hooks/useAuth';
 
 export interface Transaction {
   id: string;
@@ -18,26 +20,45 @@ export interface Transaction {
 }
 
 const Index = () => {
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const { transactions, loading, addTransaction } = useTransactions();
+  const { signOut, user } = useAuth();
 
-  const addTransaction = (transaction: Omit<Transaction, 'id'>) => {
-    const newTransaction: Transaction = {
-      ...transaction,
-      id: Date.now().toString(),
-    };
-    setTransactions(prev => [...prev, newTransaction]);
+  const handleSignOut = async () => {
+    await signOut();
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Cargando transacciones...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 p-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
-            <DollarSign className="h-8 w-8 text-green-600" />
-            Gestor de Inversiones
-          </h1>
-          <p className="text-gray-600">Administra tus inversiones en dólares de forma inteligente</p>
+        <div className="mb-8 flex items-center justify-between">
+          <div className="text-center flex-1">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
+              <DollarSign className="h-8 w-8 text-green-600" />
+              Gestor de Inversiones
+            </h1>
+            <p className="text-gray-600">Administra tus inversiones en dólares de forma inteligente</p>
+            {user && (
+              <p className="text-sm text-gray-500 mt-2">
+                Bienvenido: {user.email}
+              </p>
+            )}
+          </div>
+          <Button variant="outline" onClick={handleSignOut} className="flex items-center gap-2">
+            <LogOut className="h-4 w-4" />
+            Cerrar Sesión
+          </Button>
         </div>
 
         {/* Summary Cards */}
