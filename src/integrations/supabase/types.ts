@@ -9,7 +9,42 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      transactions: {
+        Row: {
+          created_at: string
+          descripcion: string | null
+          fecha_operacion: string
+          id: string
+          monto_usd: number
+          precio_dolar_cop: number
+          tipo_operacion: string
+          total_pesos_cop: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          descripcion?: string | null
+          fecha_operacion: string
+          id?: string
+          monto_usd: number
+          precio_dolar_cop: number
+          tipo_operacion: string
+          total_pesos_cop: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          descripcion?: string | null
+          fecha_operacion?: string
+          id?: string
+          monto_usd?: number
+          precio_dolar_cop?: number
+          tipo_operacion?: string
+          total_pesos_cop?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

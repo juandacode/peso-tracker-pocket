@@ -1,52 +1,13 @@
 
 import { createClient } from '@supabase/supabase-js';
 
-// In Lovable, when connected to Supabase, these variables are automatically provided
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const SUPABASE_URL = "https://haiysydmuqsuyspunbwz.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhhaXlzeWRtdXFzdXlzcHVuYnd6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTA4MTU1NTMsImV4cCI6MjA2NjM5MTU1M30.C42xOKEkQtkS48vcsXJ-kIP1J-fuxK0exC5BTWpTXgA";
 
-let supabase: any;
+// Set connection status to connected
+(window as any).__supabase_connection_status = 'connected';
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  console.error('❌ Supabase configuration missing!');
-  console.log('📋 To fix this:');
-  console.log('1. Click the green "Supabase" button in the top right of Lovable');
-  console.log('2. Create a new Supabase project or connect to an existing one');
-  console.log('3. The environment variables will be automatically configured');
-  
-  // Create a mock client to prevent the app from crashing
-  // This allows the UI to load and show the connection instructions
-  const mockClient = {
-    auth: {
-      getSession: () => Promise.resolve({ data: { session: null } }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
-      signUp: () => Promise.resolve({ error: { message: 'Supabase not configured' } }),
-      signInWithPassword: () => Promise.resolve({ error: { message: 'Supabase not configured' } }),
-      signOut: () => Promise.resolve()
-    },
-    from: () => ({
-      select: () => ({ 
-        eq: () => ({ 
-          order: () => Promise.resolve({ data: [], error: null })
-        })
-      }),
-      insert: () => ({ 
-        select: () => ({ 
-          single: () => Promise.resolve({ data: null, error: { message: 'Supabase not configured' } })
-        })
-      })
-    })
-  };
-  
-  // @ts-ignore - Mock client for development
-  (window as any).__supabase_connection_status = 'disconnected';
-  supabase = mockClient;
-} else {
-  (window as any).__supabase_connection_status = 'connected';
-  supabase = createClient(supabaseUrl, supabaseAnonKey);
-}
-
-export { supabase };
+export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 export type Database = {
   public: {
