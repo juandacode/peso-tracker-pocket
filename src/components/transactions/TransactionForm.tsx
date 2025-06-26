@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,9 +11,17 @@ import { Transaction } from '@/pages/Index';
 
 interface TransactionFormProps {
   onSubmit: (transaction: Omit<Transaction, 'id'>) => void;
+  onUpdate?: (id: string, transaction: Omit<Transaction, 'id'>) => void;
+  editingTransaction?: Transaction | null;
+  onCancelEdit?: () => void;
 }
 
-export const TransactionForm = ({ onSubmit }: TransactionFormProps) => {
+export const TransactionForm = ({ 
+  onSubmit, 
+  onUpdate, 
+  editingTransaction, 
+  onCancelEdit 
+}: TransactionFormProps) => {
   const [formData, setFormData] = useState({
     date: new Date().toISOString().split('T')[0],
     description: '',
@@ -21,6 +29,19 @@ export const TransactionForm = ({ onSubmit }: TransactionFormProps) => {
     amountUSD: '',
     dollarPrice: '',
   });
+
+  // Load data when editing
+  useEffect(() => {
+    if (editingTransaction) {
+      setFormData({
+        date: editingTransaction.date,
+        description: editingTransaction.description,
+        type: editingTransaction.type,
+        amountUSD: editingTransaction.amountUSD.toString(),
+        dollarPrice: editingTransaction.dollarPrice.toString(),
+      });
+    }
+  }, [editingTransaction]);
 
   const totalPesos = formData.amountUSD && formData.dollarPrice 
     ? parseFloat(formData.amountUSD) * parseFloat(formData.dollarPrice)
@@ -33,16 +54,26 @@ export const TransactionForm = ({ onSubmit }: TransactionFormProps) => {
       return;
     }
 
-    onSubmit({
+    const transactionData = {
       date: formData.date,
       description: formData.description,
       type: formData.type,
       amountUSD: parseFloat(formData.amountUSD),
       dollarPrice: parseFloat(formData.dollarPrice),
       totalPesos,
-    });
+    };
+
+    if (editingTransaction && onUpdate) {
+      onUpdate(editingTransaction.id, transactionData);
+    } else {
+      onSubmit(transactionData);
+    }
 
     // Reset form
+    resetForm();
+  };
+
+  const resetForm = () => {
     setFormData({
       date: new Date().toISOString().split('T')[0],
       description: '',
@@ -50,10 +81,28 @@ export const TransactionForm = ({ onSubmit }: TransactionFormProps) => {
       amountUSD: '',
       dollarPrice: '',
     });
+    if (onCancelEdit) {
+      onCancelEdit();
+    }
+  };
+
+  const handleCancel = () => {
+    resetForm();
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      {editingTransaction && (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+          <p className="text-sm text-blue-800 font-medium">
+            Editando transacción
+          </p>
+          <p className="text-xs text-blue-600">
+            Modifica los campos necesarios y guarda los cambios
+          </p>
+        </div>
+      )}
+
       {/* Date */}
       <div className="space-y-2">
         <Label htmlFor="date" className="flex items-center gap-2">
@@ -144,9 +193,26 @@ export const TransactionForm = ({ onSubmit }: TransactionFormProps) => {
         </Card>
       )}
 
-      <Button type="submit" className="w-full" disabled={!formData.type || !formData.amountUSD || !formData.dollarPrice}>
-        Registrar Transacción
-      </Button>
+      <div className="flex gap-2">
+        <Button 
+          type="submit" 
+          className="flex-1" 
+          disabled={!formData.type || !formData.amountUSD || !formData.dollarPrice}
+        >
+          {editingTransaction ? 'Guardar Cambios' : 'Registrar Transacción'}
+        </Button>
+        
+        {editingTransaction && (
+          <Button 
+            type="button" 
+            variant="outline" 
+            onClick={handleCancel}
+            className="px-6"
+          >
+            Cancelar
+          </Button>
+        )}
+      </div>
     </form>
   );
 };

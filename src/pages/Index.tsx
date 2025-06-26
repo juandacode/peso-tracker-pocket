@@ -1,4 +1,5 @@
 
+import { useState } from 'react';
 import { TransactionForm } from '@/components/transactions/TransactionForm';
 import { TransactionList } from '@/components/transactions/TransactionList';
 import { SummaryCards } from '@/components/summary/SummaryCards';
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { DollarSign, TrendingUp, PieChart, LogOut } from 'lucide-react';
 import { useTransactions } from '@/hooks/useTransactions';
 import { useAuth } from '@/hooks/useAuth';
+import { useToast } from '@/hooks/use-toast';
 
 export interface Transaction {
   id: string;
@@ -20,11 +22,47 @@ export interface Transaction {
 }
 
 const Index = () => {
-  const { transactions, loading, addTransaction } = useTransactions();
+  const { transactions, loading, addTransaction, updateTransaction, deleteTransaction } = useTransactions();
   const { signOut, user } = useAuth();
+  const { toast } = useToast();
+  const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
 
   const handleSignOut = async () => {
     await signOut();
+  };
+
+  const handleAddTransaction = async (transaction: Omit<Transaction, 'id'>) => {
+    await addTransaction(transaction);
+    toast({
+      title: "Transacción registrada",
+      description: "La transacción se ha guardado correctamente.",
+    });
+  };
+
+  const handleUpdateTransaction = async (id: string, transaction: Omit<Transaction, 'id'>) => {
+    await updateTransaction(id, transaction);
+    setEditingTransaction(null);
+    toast({
+      title: "Transacción actualizada",
+      description: "Los cambios se han guardado correctamente.",
+    });
+  };
+
+  const handleEditTransaction = (transaction: Transaction) => {
+    setEditingTransaction(transaction);
+  };
+
+  const handleDeleteTransaction = async (id: string) => {
+    await deleteTransaction(id);
+    toast({
+      title: "Transacción eliminada",
+      description: "La transacción se ha eliminado correctamente.",
+      variant: "destructive",
+    });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingTransaction(null);
   };
 
   if (loading) {
@@ -86,13 +124,23 @@ const Index = () => {
               {/* Transaction Form */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Nueva Transacción</CardTitle>
+                  <CardTitle>
+                    {editingTransaction ? 'Editar Transacción' : 'Nueva Transacción'}
+                  </CardTitle>
                   <CardDescription>
-                    Registra una nueva operación de compra o retiro
+                    {editingTransaction 
+                      ? 'Modifica los datos de la transacción seleccionada'
+                      : 'Registra una nueva operación de compra o retiro'
+                    }
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <TransactionForm onSubmit={addTransaction} />
+                  <TransactionForm 
+                    onSubmit={handleAddTransaction}
+                    onUpdate={handleUpdateTransaction}
+                    editingTransaction={editingTransaction}
+                    onCancelEdit={handleCancelEdit}
+                  />
                 </CardContent>
               </Card>
 
@@ -101,11 +149,15 @@ const Index = () => {
                 <CardHeader>
                   <CardTitle>Historial de Transacciones</CardTitle>
                   <CardDescription>
-                    Visualiza todas tus operaciones registradas
+                    Visualiza, edita y elimina tus operaciones registradas
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <TransactionList transactions={transactions} />
+                  <TransactionList 
+                    transactions={transactions}
+                    onEdit={handleEditTransaction}
+                    onDelete={handleDeleteTransaction}
+                  />
                 </CardContent>
               </Card>
             </div>

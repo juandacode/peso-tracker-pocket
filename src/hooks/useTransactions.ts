@@ -16,7 +16,7 @@ export const useTransactions = () => {
     id: dbTransaction.id,
     date: dbTransaction.fecha_operacion,
     description: dbTransaction.descripcion || '',
-    type: dbTransaction.tipo_operacion,
+    type: dbTransaction.tipo_operacion as 'compra' | 'retiro',
     amountUSD: dbTransaction.monto_usd,
     dollarPrice: dbTransaction.precio_dolar_cop,
     totalPesos: dbTransaction.total_pesos_cop,
@@ -80,6 +80,60 @@ export const useTransactions = () => {
     }
   };
 
+  const updateTransaction = async (id: string, transaction: Omit<Transaction, 'id'>) => {
+    if (!user) return;
+
+    try {
+      const { data, error } = await supabase
+        .from('transactions')
+        .update({
+          fecha_operacion: transaction.date,
+          descripcion: transaction.description,
+          tipo_operacion: transaction.type,
+          monto_usd: transaction.amountUSD,
+          precio_dolar_cop: transaction.dollarPrice,
+          total_pesos_cop: transaction.totalPesos,
+        })
+        .eq('id', id)
+        .eq('user_id', user.id)
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Error updating transaction:', error);
+        return;
+      }
+
+      const updatedTransaction = convertTransaction(data);
+      setTransactions(prev => 
+        prev.map(t => t.id === id ? updatedTransaction : t)
+      );
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  };
+
+  const deleteTransaction = async (id: string) => {
+    if (!user) return;
+
+    try {
+      const { error } = await supabase
+        .from('transactions')
+        .delete()
+        .eq('id', id)
+        .eq('user_id', user.id);
+
+      if (error) {
+        console.error('Error deleting transaction:', error);
+        return;
+      }
+
+      setTransactions(prev => prev.filter(t => t.id !== id));
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  };
+
   useEffect(() => {
     fetchTransactions();
   }, [user]);
@@ -88,6 +142,8 @@ export const useTransactions = () => {
     transactions,
     loading,
     addTransaction,
+    updateTransaction,
+    deleteTransaction,
     refetch: fetchTransactions,
   };
 };
