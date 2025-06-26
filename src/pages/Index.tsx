@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { TransactionForm } from '@/components/transactions/TransactionForm';
 import { TransactionList } from '@/components/transactions/TransactionList';
@@ -10,6 +9,8 @@ import { DollarSign, TrendingUp, PieChart, LogOut } from 'lucide-react';
 import { useTransactions } from '@/hooks/useTransactions';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { InvestmentCharts } from '@/components/charts/InvestmentCharts';
+import { BackupManager } from '@/components/backup/BackupManager';
 
 export interface Transaction {
   id: string;
@@ -63,6 +64,16 @@ const Index = () => {
 
   const handleCancelEdit = () => {
     setEditingTransaction(null);
+  };
+
+  const handleImportTransactions = async (importedTransactions: Omit<Transaction, 'id'>[]) => {
+    for (const transaction of importedTransactions) {
+      await addTransaction(transaction);
+    }
+    toast({
+      title: "Importación completada",
+      description: `Se han importado ${importedTransactions.length} transacciones.`,
+    });
   };
 
   if (loading) {
@@ -172,9 +183,7 @@ const Index = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-center text-gray-500 py-8">
-                  Los gráficos se implementarán próximamente
-                </div>
+                <InvestmentCharts transactions={transactions} />
               </CardContent>
             </Card>
           </TabsContent>
@@ -188,9 +197,10 @@ const Index = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-center text-gray-500 py-8">
-                  Funcionalidad de backup próximamente
-                </div>
+                <BackupManager 
+                  transactions={transactions}
+                  onImportTransactions={handleImportTransactions}
+                />
               </CardContent>
             </Card>
           </TabsContent>
