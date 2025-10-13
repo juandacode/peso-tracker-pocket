@@ -38,10 +38,11 @@ export const useTransactions = () => {
 
       if (error) {
         console.error('Error fetching transactions:', error);
+        setLoading(false);
         return;
       }
 
-      const convertedTransactions = data.map(convertTransaction);
+      const convertedTransactions = data?.map(convertTransaction) || [];
       setTransactions(convertedTransactions);
     } catch (error) {
       console.error('Error:', error);
