@@ -7,10 +7,26 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 // Set connection status to connected
 (window as any).__supabase_connection_status = 'connected';
 
+// Check if storage is available (may be blocked in iframes)
+let storageAvailable = true;
+try {
+  window.localStorage.getItem('test');
+} catch {
+  storageAvailable = false;
+  console.warn('localStorage not available, using in-memory storage');
+}
+
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
-    persistSession: true,
+    persistSession: storageAvailable,
     autoRefreshToken: true,
+    ...(storageAvailable ? {} : {
+      storage: {
+        getItem: () => null,
+        setItem: () => {},
+        removeItem: () => {},
+      },
+    }),
   }
 });
 
