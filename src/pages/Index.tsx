@@ -24,7 +24,6 @@ export interface Transaction {
 
 const Index = () => {
   const { transactions, loading, addTransaction, updateTransaction, deleteTransaction } = useTransactions();
-  const { signOut, user } = useAuth();
   const { toast } = useToast();
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
 
