@@ -90,23 +90,12 @@ const Index = () => {
     <div className="min-h-screen bg-gray-50 p-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="mb-8 flex items-center justify-between">
-          <div className="text-center flex-1">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
-              <DollarSign className="h-8 w-8 text-green-600" />
-              Gestor de Inversiones
-            </h1>
-            <p className="text-gray-600">Administra tus inversiones en dólares de forma inteligente</p>
-            {user && (
-              <p className="text-sm text-gray-500 mt-2">
-                Bienvenido: {user.email}
-              </p>
-            )}
-          </div>
-          <Button variant="outline" onClick={handleSignOut} className="flex items-center gap-2">
-            <LogOut className="h-4 w-4" />
-            Cerrar Sesión
-          </Button>
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold mb-1 flex items-center gap-2">
+            <DollarSign className="h-8 w-8 text-emerald-600" />
+            Inversiones en USD
+          </h1>
+          <p className="text-muted-foreground">Administra tus inversiones en dólares de forma inteligente</p>
         </div>
 
         {/* Summary Cards */}

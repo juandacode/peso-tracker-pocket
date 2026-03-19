@@ -53,7 +53,7 @@ export const FinanceList = ({ records, onEdit, onDelete }: FinanceListProps) => 
                   </Badge>
                   <Badge variant="outline" className="text-xs">{record.categoria}</Badge>
                   {record.esIngresoPasivo && (
-                    <Zap className="h-3 w-3 text-amber-500" title="Ingreso pasivo" />
+                    <span title="Ingreso pasivo"><Zap className="h-3 w-3 text-amber-500" /></span>
                   )}
                 </div>
                 <div className="flex items-center gap-2">
