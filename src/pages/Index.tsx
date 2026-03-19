@@ -25,9 +25,8 @@ const Index = () => {
   const { toast } = useToast();
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
 
-  const handleSignOut = async () => {
-    await signOut();
-  };
+
+
 
   const handleAddTransaction = async (transaction: Omit<Transaction, 'id'>) => {
     await addTransaction(transaction);
