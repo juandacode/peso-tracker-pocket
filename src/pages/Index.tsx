@@ -5,7 +5,7 @@ import { SummaryCards } from '@/components/summary/SummaryCards';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { DollarSign, TrendingUp, PieChart, LogOut } from 'lucide-react';
+import { DollarSign, TrendingUp, PieChart } from 'lucide-react';
 import { useTransactions } from '@/hooks/useTransactions';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
