@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      income_expenses: {
+        Row: {
+          categoria: string
+          created_at: string
+          descripcion: string | null
+          es_ingreso_pasivo: boolean
+          fecha: string
+          id: string
+          monto: number
+          tipo: string
+          user_id: string
+        }
+        Insert: {
+          categoria: string
+          created_at?: string
+          descripcion?: string | null
+          es_ingreso_pasivo?: boolean
+          fecha: string
+          id?: string
+          monto: number
+          tipo: string
+          user_id: string
+        }
+        Update: {
+          categoria?: string
+          created_at?: string
+          descripcion?: string | null
+          es_ingreso_pasivo?: boolean
+          fecha?: string
+          id?: string
+          monto?: number
+          tipo?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           created_at: string

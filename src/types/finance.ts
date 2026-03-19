@@ -1,0 +1,39 @@
+export interface Transaction {
+  id: string;
+  date: string;
+  description: string;
+  type: 'compra' | 'retiro';
+  amountUSD: number;
+  dollarPrice: number;
+  totalPesos: number;
+}
+
+export interface FinanceRecord {
+  id: string;
+  fecha: string;
+  tipo: 'ingreso' | 'gasto';
+  categoria: string;
+  descripcion: string;
+  monto: number;
+  esIngresoPasivo: boolean;
+}
+
+export const CATEGORIAS_INGRESO = [
+  'Salario',
+  'Freelance',
+  'Inversiones',
+  'Arriendos',
+  'Dividendos',
+  'Otros ingresos',
+] as const;
+
+export const CATEGORIAS_GASTO = [
+  'Vivienda',
+  'Alimentación',
+  'Transporte',
+  'Salud',
+  'Entretenimiento',
+  'Educación',
+  'Servicios',
+  'Otros gastos',
+] as const;

@@ -4,10 +4,8 @@ import { TransactionList } from '@/components/transactions/TransactionList';
 import { SummaryCards } from '@/components/summary/SummaryCards';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { DollarSign, TrendingUp, PieChart, LogOut } from 'lucide-react';
+import { DollarSign, TrendingUp, PieChart } from 'lucide-react';
 import { useTransactions } from '@/hooks/useTransactions';
-import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { InvestmentCharts } from '@/components/charts/InvestmentCharts';
 import { BackupManager } from '@/components/backup/BackupManager';
@@ -24,13 +22,11 @@ export interface Transaction {
 
 const Index = () => {
   const { transactions, loading, addTransaction, updateTransaction, deleteTransaction } = useTransactions();
-  const { signOut, user } = useAuth();
   const { toast } = useToast();
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
 
-  const handleSignOut = async () => {
-    await signOut();
-  };
+
+
 
   const handleAddTransaction = async (transaction: Omit<Transaction, 'id'>) => {
     await addTransaction(transaction);
@@ -88,26 +84,15 @@ const Index = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4">
+    <div className="p-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="mb-8 flex items-center justify-between">
-          <div className="text-center flex-1">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
-              <DollarSign className="h-8 w-8 text-green-600" />
-              Gestor de Inversiones
-            </h1>
-            <p className="text-gray-600">Administra tus inversiones en dólares de forma inteligente</p>
-            {user && (
-              <p className="text-sm text-gray-500 mt-2">
-                Bienvenido: {user.email}
-              </p>
-            )}
-          </div>
-          <Button variant="outline" onClick={handleSignOut} className="flex items-center gap-2">
-            <LogOut className="h-4 w-4" />
-            Cerrar Sesión
-          </Button>
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold mb-1 flex items-center gap-2">
+            <DollarSign className="h-8 w-8 text-emerald-600" />
+            Inversiones en USD
+          </h1>
+          <p className="text-muted-foreground">Administra tus inversiones en dólares de forma inteligente</p>
         </div>
 
         {/* Summary Cards */}
