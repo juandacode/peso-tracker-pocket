@@ -11,12 +11,21 @@ export interface Transaction {
 export interface FinanceRecord {
   id: string;
   fecha: string;
-  tipo: 'ingreso' | 'gasto';
+  tipo: 'ingreso' | 'gasto' | 'inversion';
   categoria: string;
   descripcion: string;
   monto: number;
   esIngresoPasivo: boolean;
 }
+
+export const CATEGORIAS_INVERSION = [
+  'Acciones',
+  'Fondos',
+  'CDT',
+  'Cripto',
+  'Finca raíz',
+  'Otras inversiones',
+] as const;
 
 export const CATEGORIAS_INGRESO = [
   'Salario',

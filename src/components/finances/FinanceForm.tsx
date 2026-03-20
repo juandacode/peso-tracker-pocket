@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { CalendarDays } from 'lucide-react';
-import { FinanceRecord, CATEGORIAS_INGRESO, CATEGORIAS_GASTO } from '@/types/finance';
+import { FinanceRecord, CATEGORIAS_INGRESO, CATEGORIAS_GASTO, CATEGORIAS_INVERSION } from '@/types/finance';
 
 interface FinanceFormProps {
   onSubmit: (record: Omit<FinanceRecord, 'id'>) => void;
@@ -18,7 +18,7 @@ interface FinanceFormProps {
 export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }: FinanceFormProps) => {
   const [formData, setFormData] = useState({
     fecha: new Date().toISOString().split('T')[0],
-    tipo: '' as 'ingreso' | 'gasto' | '',
+    tipo: '' as 'ingreso' | 'gasto' | 'inversion' | '',
     categoria: '',
     descripcion: '',
     monto: '',
@@ -38,7 +38,7 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
     }
   }, [editingRecord]);
 
-  const categorias = formData.tipo === 'ingreso' ? CATEGORIAS_INGRESO : formData.tipo === 'gasto' ? CATEGORIAS_GASTO : [];
+  const categorias = formData.tipo === 'ingreso' ? CATEGORIAS_INGRESO : formData.tipo === 'gasto' ? CATEGORIAS_GASTO : formData.tipo === 'inversion' ? CATEGORIAS_INVERSION : [];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,7 +100,7 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
         <Label>Tipo</Label>
         <Select
           value={formData.tipo}
-          onValueChange={(value: 'ingreso' | 'gasto') =>
+          onValueChange={(value: 'ingreso' | 'gasto' | 'inversion') =>
             setFormData(prev => ({ ...prev, tipo: value, categoria: '', esIngresoPasivo: false }))
           }
         >
@@ -110,6 +110,7 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
           <SelectContent>
             <SelectItem value="ingreso">Ingreso</SelectItem>
             <SelectItem value="gasto">Gasto</SelectItem>
+            <SelectItem value="inversion">Inversión</SelectItem>
           </SelectContent>
         </Select>
       </div>
