@@ -18,7 +18,7 @@ interface FinanceFormProps {
 export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }: FinanceFormProps) => {
   const [formData, setFormData] = useState({
     fecha: new Date().toISOString().split('T')[0],
-    tipo: '' as 'ingreso' | 'gasto' | '',
+    tipo: '' as 'ingreso' | 'gasto' | 'inversion' | '',
     categoria: '',
     descripcion: '',
     monto: '',
