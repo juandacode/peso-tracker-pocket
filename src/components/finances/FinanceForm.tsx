@@ -100,7 +100,7 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
         <Label>Tipo</Label>
         <Select
           value={formData.tipo}
-          onValueChange={(value: 'ingreso' | 'gasto') =>
+          onValueChange={(value: 'ingreso' | 'gasto' | 'inversion') =>
             setFormData(prev => ({ ...prev, tipo: value, categoria: '', esIngresoPasivo: false }))
           }
         >
@@ -110,6 +110,7 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
           <SelectContent>
             <SelectItem value="ingreso">Ingreso</SelectItem>
             <SelectItem value="gasto">Gasto</SelectItem>
+            <SelectItem value="inversion">Inversión</SelectItem>
           </SelectContent>
         </Select>
       </div>

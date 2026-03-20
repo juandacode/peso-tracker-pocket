@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell, ReferenceLine, Legend } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell, Legend } from 'recharts';
 import { FinanceRecord } from '@/types/finance';
 import { format, parseISO, startOfMonth } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -20,18 +20,20 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
   }
 
   // Monthly aggregation
-  const monthlyMap: Record<string, { month: string; ingresos: number; gastos: number; ingresosPasivos: number }> = {};
+  const monthlyMap: Record<string, { month: string; ingresos: number; gastos: number; inversiones: number; ingresosPasivos: number }> = {};
   
   records.forEach(r => {
     const key = format(startOfMonth(parseISO(r.fecha)), 'yyyy-MM');
     if (!monthlyMap[key]) {
-      monthlyMap[key] = { month: format(parseISO(r.fecha), 'MMM yyyy', { locale: es }), ingresos: 0, gastos: 0, ingresosPasivos: 0 };
+      monthlyMap[key] = { month: format(parseISO(r.fecha), 'MMM yyyy', { locale: es }), ingresos: 0, gastos: 0, inversiones: 0, ingresosPasivos: 0 };
     }
     if (r.tipo === 'ingreso') {
       monthlyMap[key].ingresos += r.monto;
       if (r.esIngresoPasivo) monthlyMap[key].ingresosPasivos += r.monto;
-    } else {
+    } else if (r.tipo === 'gasto') {
       monthlyMap[key].gastos += r.monto;
+    } else if (r.tipo === 'inversion') {
+      monthlyMap[key].inversiones += r.monto;
     }
   });
 
@@ -39,7 +41,7 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([, v]) => v);
 
-  // Crossover chart: accumulated passive income trend vs expenses trend
+  // Crossover chart
   const crossoverData = monthlyData.map((m, i) => {
     const avgGastos = monthlyData.slice(0, i + 1).reduce((s, d) => s + d.gastos, 0) / (i + 1);
     const avgPasivos = monthlyData.slice(0, i + 1).reduce((s, d) => s + d.ingresosPasivos, 0) / (i + 1);
@@ -61,6 +63,7 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
   const chartConfig = {
     ingresos: { label: 'Ingresos', color: '#10b981' },
     gastos: { label: 'Gastos', color: '#ef4444' },
+    inversiones: { label: 'Inversiones', color: '#f59e0b' },
     ingresosPasivos: { label: 'Ingresos Pasivos', color: '#f59e0b' },
     gastosMensuales: { label: 'Gastos Mensuales (promedio)', color: '#ef4444' },
   };
@@ -71,7 +74,7 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
       <Card>
         <CardHeader>
           <CardTitle>Tendencias Mensuales</CardTitle>
-          <CardDescription>Ingresos vs Gastos mes a mes</CardDescription>
+          <CardDescription>Ingresos vs Gastos vs Inversiones mes a mes</CardDescription>
         </CardHeader>
         <CardContent>
           <ChartContainer config={chartConfig} className="h-[300px]">
@@ -81,8 +84,10 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
                 <XAxis dataKey="month" />
                 <YAxis />
                 <ChartTooltip content={<ChartTooltipContent />} />
+                <Legend />
                 <Bar dataKey="ingresos" fill="#10b981" name="Ingresos" />
                 <Bar dataKey="gastos" fill="#ef4444" name="Gastos" />
+                <Bar dataKey="inversiones" fill="#f59e0b" name="Inversiones" />
               </BarChart>
             </ResponsiveContainer>
           </ChartContainer>
