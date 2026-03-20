@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { CalendarDays } from 'lucide-react';
-import { FinanceRecord, CATEGORIAS_INGRESO, CATEGORIAS_GASTO } from '@/types/finance';
+import { FinanceRecord, CATEGORIAS_INGRESO, CATEGORIAS_GASTO, CATEGORIAS_INVERSION } from '@/types/finance';
 
 interface FinanceFormProps {
   onSubmit: (record: Omit<FinanceRecord, 'id'>) => void;
