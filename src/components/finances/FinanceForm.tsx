@@ -38,7 +38,7 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
     }
   }, [editingRecord]);
 
-  const categorias = formData.tipo === 'ingreso' ? CATEGORIAS_INGRESO : formData.tipo === 'gasto' ? CATEGORIAS_GASTO : [];
+  const categorias = formData.tipo === 'ingreso' ? CATEGORIAS_INGRESO : formData.tipo === 'gasto' ? CATEGORIAS_GASTO : formData.tipo === 'inversion' ? CATEGORIAS_INVERSION : [];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
