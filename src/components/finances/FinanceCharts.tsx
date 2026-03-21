@@ -79,16 +79,16 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
         <CardContent>
           <ChartContainer config={chartConfig} className="h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={monthlyData}>
+              <LineChart data={monthlyData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="month" />
                 <YAxis />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Legend />
-                <Bar dataKey="ingresos" fill="#10b981" name="Ingresos" />
-                <Bar dataKey="gastos" fill="#ef4444" name="Gastos" />
-                <Bar dataKey="inversiones" fill="#f59e0b" name="Inversiones" />
-              </BarChart>
+                <Line type="monotone" dataKey="ingresos" stroke="#10b981" strokeWidth={2} dot={{ r: 4 }} name="Ingresos" />
+                <Line type="monotone" dataKey="gastos" stroke="#ef4444" strokeWidth={2} dot={{ r: 4 }} name="Gastos" />
+                <Line type="monotone" dataKey="inversiones" stroke="#f59e0b" strokeWidth={2} dot={{ r: 4 }} name="Inversiones" />
+              </LineChart>
             </ResponsiveContainer>
           </ChartContainer>
         </CardContent>
