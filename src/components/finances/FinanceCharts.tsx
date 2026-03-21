@@ -47,6 +47,7 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
     const avgPasivos = monthlyData.slice(0, i + 1).reduce((s, d) => s + d.ingresosPasivos, 0) / (i + 1);
     return {
       month: m.month,
+      ingresosTotales: m.ingresos,
       gastosMensuales: Math.round(avgGastos),
       ingresosPasivos: Math.round(avgPasivos),
     };
@@ -64,6 +65,7 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
     ingresos: { label: 'Ingresos', color: '#10b981' },
     gastos: { label: 'Gastos', color: '#ef4444' },
     inversiones: { label: 'Inversiones', color: '#f59e0b' },
+    ingresosTotales: { label: 'Ingresos Totales', color: '#10b981' },
     ingresosPasivos: { label: 'Ingresos Pasivos', color: '#f59e0b' },
     gastosMensuales: { label: 'Gastos Mensuales (promedio)', color: '#ef4444' },
   };
@@ -111,6 +113,7 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
                 <YAxis />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Legend />
+                <Line type="monotone" dataKey="ingresosTotales" stroke="#10b981" strokeWidth={2} dot={{ r: 4 }} name="Ingresos Totales" />
                 <Line type="monotone" dataKey="gastosMensuales" stroke="#ef4444" strokeWidth={2} dot={{ r: 4 }} name="Gastos Mensuales (prom.)" />
                 <Line type="monotone" dataKey="ingresosPasivos" stroke="#f59e0b" strokeWidth={2} dot={{ r: 4 }} name="Ingresos Pasivos (prom.)" />
               </LineChart>
