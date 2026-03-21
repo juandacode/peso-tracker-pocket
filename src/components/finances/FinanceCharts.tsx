@@ -113,6 +113,7 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
                 <YAxis />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Legend />
+                <Line type="monotone" dataKey="ingresosTotales" stroke="#10b981" strokeWidth={2} dot={{ r: 4 }} name="Ingresos Totales" />
                 <Line type="monotone" dataKey="gastosMensuales" stroke="#ef4444" strokeWidth={2} dot={{ r: 4 }} name="Gastos Mensuales (prom.)" />
                 <Line type="monotone" dataKey="ingresosPasivos" stroke="#f59e0b" strokeWidth={2} dot={{ r: 4 }} name="Ingresos Pasivos (prom.)" />
               </LineChart>
