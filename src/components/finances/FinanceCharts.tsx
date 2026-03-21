@@ -47,6 +47,7 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
     const avgPasivos = monthlyData.slice(0, i + 1).reduce((s, d) => s + d.ingresosPasivos, 0) / (i + 1);
     return {
       month: m.month,
+      ingresosTotales: m.ingresos,
       gastosMensuales: Math.round(avgGastos),
       ingresosPasivos: Math.round(avgPasivos),
     };
