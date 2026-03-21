@@ -65,6 +65,7 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
     ingresos: { label: 'Ingresos', color: '#10b981' },
     gastos: { label: 'Gastos', color: '#ef4444' },
     inversiones: { label: 'Inversiones', color: '#f59e0b' },
+    ingresosTotales: { label: 'Ingresos Totales', color: '#10b981' },
     ingresosPasivos: { label: 'Ingresos Pasivos', color: '#f59e0b' },
     gastosMensuales: { label: 'Gastos Mensuales (promedio)', color: '#ef4444' },
   };
