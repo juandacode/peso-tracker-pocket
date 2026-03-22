@@ -71,7 +71,7 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 w-full overflow-x-hidden">
       {/* Monthly Trends */}
       <Card>
         <CardHeader className="px-3 sm:px-6">
