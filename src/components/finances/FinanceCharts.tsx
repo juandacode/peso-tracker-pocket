@@ -74,19 +74,19 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
     <div className="space-y-6">
       {/* Monthly Trends */}
       <Card>
-        <CardHeader>
-          <CardTitle>Tendencias Mensuales</CardTitle>
-          <CardDescription>Ingresos vs Gastos vs Inversiones mes a mes</CardDescription>
+        <CardHeader className="px-3 sm:px-6">
+          <CardTitle className="text-base sm:text-lg">Tendencias Mensuales</CardTitle>
+          <CardDescription className="text-xs sm:text-sm">Ingresos vs Gastos vs Inversiones mes a mes</CardDescription>
         </CardHeader>
-        <CardContent>
-          <ChartContainer config={chartConfig} className="h-[300px]">
+        <CardContent className="px-1 sm:px-6">
+          <ChartContainer config={chartConfig} className="h-[250px] sm:h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={monthlyData}>
+              <BarChart data={monthlyData} margin={{ top: 5, right: 5, left: -15, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" />
-                <YAxis />
+                <XAxis dataKey="month" tick={{ fontSize: 10 }} />
+                <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => v >= 1000000 ? `${(v/1000000).toFixed(1)}M` : v >= 1000 ? `${(v/1000).toFixed(0)}K` : v} />
                 <ChartTooltip content={<ChartTooltipContent />} />
-                <Legend />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
                 <Bar dataKey="ingresos" fill="#10b981" name="Ingresos" />
                 <Bar dataKey="gastos" fill="#ef4444" name="Gastos" />
                 <Bar dataKey="inversiones" fill="#f59e0b" name="Inversiones" />
@@ -98,30 +98,30 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
 
       {/* Crossover Point */}
       <Card>
-        <CardHeader>
-          <CardTitle>🎯 Punto de Cruce — Independencia Financiera</CardTitle>
-          <CardDescription>
+        <CardHeader className="px-3 sm:px-6">
+          <CardTitle className="text-base sm:text-lg">🎯 Punto de Cruce — Independencia Financiera</CardTitle>
+          <CardDescription className="text-xs sm:text-sm">
             Cuando tus ingresos pasivos superen tus gastos mensuales, habrás alcanzado la independencia financiera
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <ChartContainer config={chartConfig} className="h-[300px]">
+        <CardContent className="px-1 sm:px-6">
+          <ChartContainer config={chartConfig} className="h-[250px] sm:h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={crossoverData}>
+              <LineChart data={crossoverData} margin={{ top: 5, right: 5, left: -15, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" />
-                <YAxis />
+                <XAxis dataKey="month" tick={{ fontSize: 10 }} />
+                <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => v >= 1000000 ? `${(v/1000000).toFixed(1)}M` : v >= 1000 ? `${(v/1000).toFixed(0)}K` : v} />
                 <ChartTooltip content={<ChartTooltipContent />} />
-                <Legend />
-                <Line type="monotone" dataKey="ingresosTotales" stroke="#10b981" strokeWidth={2} dot={{ r: 4 }} name="Ingresos Totales" />
-                <Line type="monotone" dataKey="gastosMensuales" stroke="#ef4444" strokeWidth={2} dot={{ r: 4 }} name="Gastos Mensuales (prom.)" />
-                <Line type="monotone" dataKey="ingresosPasivos" stroke="#f59e0b" strokeWidth={2} dot={{ r: 4 }} name="Ingresos Pasivos (prom.)" />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Line type="monotone" dataKey="ingresosTotales" stroke="#10b981" strokeWidth={2} dot={{ r: 3 }} name="Ingresos Totales" />
+                <Line type="monotone" dataKey="gastosMensuales" stroke="#ef4444" strokeWidth={2} dot={{ r: 3 }} name="Gastos Mensuales (prom.)" />
+                <Line type="monotone" dataKey="ingresosPasivos" stroke="#f59e0b" strokeWidth={2} dot={{ r: 3 }} name="Ingresos Pasivos (prom.)" />
               </LineChart>
             </ResponsiveContainer>
           </ChartContainer>
           {crossoverData.length > 0 && (
-            <div className="mt-4 p-4 rounded-lg bg-accent/50 border">
-              <p className="text-sm font-medium">
+            <div className="mt-4 p-3 sm:p-4 rounded-lg bg-accent/50 border">
+              <p className="text-xs sm:text-sm font-medium">
                 {crossoverData[crossoverData.length - 1].ingresosPasivos >= crossoverData[crossoverData.length - 1].gastosMensuales
                   ? '🎉 ¡Felicidades! Tus ingresos pasivos cubren tus gastos. ¡Has alcanzado el punto de cruce!'
                   : `📊 Tus ingresos pasivos cubren el ${Math.round((crossoverData[crossoverData.length - 1].ingresosPasivos / (crossoverData[crossoverData.length - 1].gastosMensuales || 1)) * 100)}% de tus gastos mensuales. ¡Sigue avanzando!`
@@ -135,20 +135,20 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
       {/* Category Breakdown */}
       {categoryData.length > 0 && (
         <Card>
-          <CardHeader>
-            <CardTitle>Gastos por Categoría</CardTitle>
+          <CardHeader className="px-3 sm:px-6">
+            <CardTitle className="text-base sm:text-lg">Gastos por Categoría</CardTitle>
           </CardHeader>
-          <CardContent>
-            <ChartContainer config={chartConfig} className="h-[300px]">
+          <CardContent className="px-1 sm:px-6">
+            <ChartContainer config={chartConfig} className="h-[280px] sm:h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
+                <PieChart margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
                   <Pie
                     data={categoryData}
                     cx="50%"
                     cy="50%"
                     labelLine={false}
-                    label={({ name, value }) => `${name}: $${value.toLocaleString('es-CO')}`}
-                    outerRadius={100}
+                    label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                    outerRadius="70%"
                     dataKey="value"
                   >
                     {categoryData.map((_, i) => (
@@ -156,6 +156,7 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
                     ))}
                   </Pie>
                   <ChartTooltip content={<ChartTooltipContent />} />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
                 </PieChart>
               </ResponsiveContainer>
             </ChartContainer>

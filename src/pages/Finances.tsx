@@ -43,7 +43,7 @@ const Finances = () => {
   }
 
   return (
-    <div className="p-4 max-w-7xl mx-auto">
+    <div className="p-2 sm:p-4 max-w-7xl mx-auto overflow-x-hidden">
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-1">💰 Finanzas Personales</h1>
         <p className="text-muted-foreground">Controla tus ingresos y gastos hacia la independencia financiera</p>
