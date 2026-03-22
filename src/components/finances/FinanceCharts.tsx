@@ -107,7 +107,7 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
         <CardContent className="px-1 sm:px-6">
           <ChartContainer config={chartConfig} className="h-[300px] sm:h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={crossoverData} margin={{ top: 5, right: 5, left: -15, bottom: 5 }}>
+              <LineChart data={crossoverData} margin={{ top: 5, right: 5, left: -20, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="month" tick={{ fontSize: 10 }} />
                 <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => v >= 1000000 ? `${(v/1000000).toFixed(1)}M` : v >= 1000 ? `${(v/1000).toFixed(0)}K` : v} />
