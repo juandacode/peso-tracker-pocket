@@ -105,7 +105,7 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
           </CardDescription>
         </CardHeader>
         <CardContent className="px-1 sm:px-6">
-          <ChartContainer config={chartConfig} className="h-[250px] sm:h-[300px] w-full">
+          <ChartContainer config={chartConfig} className="h-[300px] sm:h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={crossoverData} margin={{ top: 5, right: 5, left: -15, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" />
