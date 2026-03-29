@@ -1,4 +1,4 @@
-import { DollarSign, Wallet, LogOut } from 'lucide-react';
+import { DollarSign, Wallet, Building2, LogOut } from 'lucide-react';
 import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useIsMobile } from '@/hooks/use-mobile';
