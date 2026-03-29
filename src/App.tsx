@@ -9,6 +9,7 @@ import { AuthForm } from "@/components/auth/AuthForm";
 import { AppLayout } from "@/components/layout/AppLayout";
 import Index from "./pages/Index";
 import Finances from "./pages/Finances";
+import Banking from "./pages/Banking";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
