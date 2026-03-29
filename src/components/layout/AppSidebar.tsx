@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 const navItems = [
   { title: 'Inversiones USD', url: '/', icon: DollarSign },
   { title: 'Finanzas Personales', url: '/finanzas', icon: Wallet },
+  { title: 'Cuentas Bancarias', url: '/banco', icon: Building2 },
 ];
 
 export function AppSidebar() {

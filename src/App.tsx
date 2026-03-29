@@ -37,6 +37,7 @@ const AppContent = () => {
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/finanzas" element={<Finances />} />
+        <Route path="/banco" element={<Banking />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AppLayout>
