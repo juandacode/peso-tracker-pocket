@@ -14,6 +14,86 @@ export type Database = {
   }
   public: {
     Tables: {
+      bank_accounts: {
+        Row: {
+          activa: boolean
+          created_at: string
+          descripcion: string | null
+          id: string
+          moneda: string
+          nombre_banco: string
+          saldo_actual: number
+          tipo_cuenta: string
+          user_id: string
+        }
+        Insert: {
+          activa?: boolean
+          created_at?: string
+          descripcion?: string | null
+          id?: string
+          moneda?: string
+          nombre_banco: string
+          saldo_actual?: number
+          tipo_cuenta?: string
+          user_id: string
+        }
+        Update: {
+          activa?: boolean
+          created_at?: string
+          descripcion?: string | null
+          id?: string
+          moneda?: string
+          nombre_banco?: string
+          saldo_actual?: number
+          tipo_cuenta?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bank_movements: {
+        Row: {
+          account_id: string
+          created_at: string
+          descripcion: string | null
+          fecha: string
+          id: string
+          monto: number
+          saldo_posterior: number | null
+          tipo: string
+          user_id: string
+        }
+        Insert: {
+          account_id: string
+          created_at?: string
+          descripcion?: string | null
+          fecha: string
+          id?: string
+          monto: number
+          saldo_posterior?: number | null
+          tipo: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string
+          created_at?: string
+          descripcion?: string | null
+          fecha?: string
+          id?: string
+          monto?: number
+          saldo_posterior?: number | null
+          tipo?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_movements_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "bank_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       income_expenses: {
         Row: {
           categoria: string
