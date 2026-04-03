@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building2, ArrowLeftRight } from 'lucide-react';
+import { Building2, ArrowLeftRight, BarChart3 } from 'lucide-react';
 import { useBanking } from '@/hooks/useBanking';
 import { useToast } from '@/hooks/use-toast';
 import { AccountForm } from '@/components/banking/AccountForm';
 import { AccountList } from '@/components/banking/AccountList';
 import { MovementForm } from '@/components/banking/MovementForm';
 import { MovementList } from '@/components/banking/MovementList';
+import { BankingCharts } from '@/components/banking/BankingCharts';
 import { BankAccount } from '@/types/banking';
 
 const Banking = () => {
