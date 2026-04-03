@@ -21,12 +21,9 @@ export interface BankMovement {
 export const BANCOS_COLOMBIA = [
   'Bancolombia',
   'Davivienda',
-  'BBVA',
-  'Banco de Bogotá',
   'Nequi',
-  'Daviplata',
   'Nu Colombia',
-  'Scotiabank',
+  'Binance',
   'Banco Popular',
   'Otro',
 ] as const;
