@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building2, ArrowLeftRight } from 'lucide-react';
+import { Building2, ArrowLeftRight, BarChart3 } from 'lucide-react';
 import { useBanking } from '@/hooks/useBanking';
 import { useToast } from '@/hooks/use-toast';
 import { AccountForm } from '@/components/banking/AccountForm';
 import { AccountList } from '@/components/banking/AccountList';
 import { MovementForm } from '@/components/banking/MovementForm';
 import { MovementList } from '@/components/banking/MovementList';
+import { BankingCharts } from '@/components/banking/BankingCharts';
 import { BankAccount } from '@/types/banking';
 
 const Banking = () => {
@@ -60,7 +61,7 @@ const Banking = () => {
       </div>
 
       <Tabs defaultValue="cuentas" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="cuentas" className="flex items-center gap-2">
             <Building2 className="h-4 w-4" />
             Cuentas
@@ -68,6 +69,10 @@ const Banking = () => {
           <TabsTrigger value="movimientos" className="flex items-center gap-2">
             <ArrowLeftRight className="h-4 w-4" />
             Movimientos
+          </TabsTrigger>
+          <TabsTrigger value="graficos" className="flex items-center gap-2">
+            <BarChart3 className="h-4 w-4" />
+            Gráficos
           </TabsTrigger>
         </TabsList>
 
@@ -122,6 +127,10 @@ const Banking = () => {
               </CardContent>
             </Card>
           </div>
+        </TabsContent>
+
+        <TabsContent value="graficos">
+          <BankingCharts accounts={accounts} movements={movements} />
         </TabsContent>
       </Tabs>
     </div>
