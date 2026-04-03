@@ -128,6 +128,10 @@ const Banking = () => {
             </Card>
           </div>
         </TabsContent>
+
+        <TabsContent value="graficos">
+          <BankingCharts accounts={accounts} movements={movements} />
+        </TabsContent>
       </Tabs>
     </div>
   );
