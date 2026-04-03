@@ -61,7 +61,7 @@ const Banking = () => {
       </div>
 
       <Tabs defaultValue="cuentas" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="cuentas" className="flex items-center gap-2">
             <Building2 className="h-4 w-4" />
             Cuentas
@@ -69,6 +69,10 @@ const Banking = () => {
           <TabsTrigger value="movimientos" className="flex items-center gap-2">
             <ArrowLeftRight className="h-4 w-4" />
             Movimientos
+          </TabsTrigger>
+          <TabsTrigger value="graficos" className="flex items-center gap-2">
+            <BarChart3 className="h-4 w-4" />
+            Gráficos
           </TabsTrigger>
         </TabsList>
 
