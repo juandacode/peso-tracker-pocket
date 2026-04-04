@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { AppLayout } from "@/components/layout/AppLayout";
+import Dashboard from "./pages/Dashboard";
 import Index from "./pages/Index";
 import Finances from "./pages/Finances";
 import Banking from "./pages/Banking";
@@ -35,7 +36,8 @@ const AppContent = () => {
   return (
     <AppLayout>
       <Routes>
-        <Route path="/" element={<Index />} />
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/inversiones" element={<Index />} />
         <Route path="/finanzas" element={<Finances />} />
         <Route path="/banco" element={<Banking />} />
         <Route path="*" element={<NotFound />} />

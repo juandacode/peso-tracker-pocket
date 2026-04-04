@@ -1,4 +1,4 @@
-import { DollarSign, Wallet, Building2, LogOut } from 'lucide-react';
+import { LayoutDashboard, DollarSign, Wallet, Building2, LogOut } from 'lucide-react';
 import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -17,7 +17,8 @@ import {
 import { Button } from '@/components/ui/button';
 
 const navItems = [
-  { title: 'Inversiones USD', url: '/', icon: DollarSign },
+  { title: 'Dashboard', url: '/', icon: LayoutDashboard },
+  { title: 'Inversiones USD', url: '/inversiones', icon: DollarSign },
   { title: 'Finanzas Personales', url: '/finanzas', icon: Wallet },
   { title: 'Cuentas Bancarias', url: '/banco', icon: Building2 },
 ];
