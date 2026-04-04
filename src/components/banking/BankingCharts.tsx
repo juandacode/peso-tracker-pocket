@@ -113,6 +113,40 @@ export const BankingCharts = ({ accounts, movements }: BankingChartsProps) => {
     return [...map.entries()].map(([name, data]) => ({ name, ...data }));
   }, [movements, accounts]);
 
+  // Line chart: movimientos netos mensuales por cuenta (plano cartesiano)
+  const { monthlyMovements, monthlyAccountKeys } = useMemo(() => {
+    if (movements.length === 0) return { monthlyMovements: [] as any[], monthlyAccountKeys: [] as string[] };
+
+    const accNameMap = new Map<string, string>();
+    for (const a of accounts) {
+      accNameMap.set(a.id, `${a.nombreBanco} (${a.moneda})`);
+    }
+
+    const monthData = new Map<string, Record<string, number>>();
+    for (const mov of movements) {
+      const name = accNameMap.get(mov.accountId);
+      if (!name) continue;
+      const monthKey = mov.fecha.substring(0, 7);
+      if (!monthData.has(monthKey)) monthData.set(monthKey, {});
+      const entry = monthData.get(monthKey)!;
+      const amount = mov.tipo === 'ingreso' ? mov.monto : -mov.monto;
+      entry[name] = (entry[name] || 0) + amount;
+    }
+
+    const allNames = [...new Set(accNameMap.values())];
+    const months = [...monthData.keys()].sort();
+    const result = months.map(mes => {
+      const row: any = { mes };
+      const data = monthData.get(mes)!;
+      for (const name of allNames) {
+        row[name] = data[name] || 0;
+      }
+      return row;
+    });
+
+    return { monthlyMovements: result, monthlyAccountKeys: allNames };
+  }, [movements, accounts]);
+
   if (accounts.length === 0) {
     return (
       <div className="text-center py-12 text-muted-foreground">
