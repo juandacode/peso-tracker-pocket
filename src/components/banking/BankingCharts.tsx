@@ -194,6 +194,29 @@ export const BankingCharts = ({ accounts, movements }: BankingChartsProps) => {
           </CardContent>
         </Card>
       )}
+
+      {/* Movimientos mensuales comparativos - Plano cartesiano */}
+      {monthlyMovements.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">📉 Movimientos Mensuales por Cuenta</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={320}>
+              <LineChart data={monthlyMovements} margin={{ left: -10, right: 10, top: 5, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="mes" tick={{ fontSize: 10 }} />
+                <YAxis tick={{ fontSize: 10 }} tickFormatter={v => `$${(v / 1000).toFixed(0)}k`} />
+                <Tooltip formatter={(v: number) => `$${v.toLocaleString('es-CO', { minimumFractionDigits: 2 })}`} />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+                {monthlyAccountKeys.map((key, i) => (
+                  <Line key={key} type="monotone" dataKey={key} stroke={COLORS[i % COLORS.length]} strokeWidth={2} dot={{ r: 3 }} connectNulls />
+                ))}
+              </LineChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 };
