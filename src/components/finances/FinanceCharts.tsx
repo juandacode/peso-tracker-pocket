@@ -19,21 +19,19 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
     );
   }
 
-  // Monthly aggregation
-  const monthlyMap: Record<string, { month: string; ingresos: number; gastos: number; inversiones: number; ingresosPasivos: number }> = {};
-  
+  // Monthly aggregation (sin inversiones — se manejan en otros módulos)
+  const monthlyMap: Record<string, { month: string; ingresos: number; gastos: number; ingresosPasivos: number }> = {};
+
   records.forEach(r => {
     const key = format(startOfMonth(parseISO(r.fecha)), 'yyyy-MM');
     if (!monthlyMap[key]) {
-      monthlyMap[key] = { month: format(parseISO(r.fecha), 'MMM yyyy', { locale: es }), ingresos: 0, gastos: 0, inversiones: 0, ingresosPasivos: 0 };
+      monthlyMap[key] = { month: format(parseISO(r.fecha), 'MMM yyyy', { locale: es }), ingresos: 0, gastos: 0, ingresosPasivos: 0 };
     }
     if (r.tipo === 'ingreso') {
       monthlyMap[key].ingresos += r.monto;
       if (r.esIngresoPasivo) monthlyMap[key].ingresosPasivos += r.monto;
     } else if (r.tipo === 'gasto') {
       monthlyMap[key].gastos += r.monto;
-    } else if (r.tipo === 'inversion') {
-      monthlyMap[key].inversiones += r.monto;
     }
   });
 
@@ -64,7 +62,6 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
   const chartConfig = {
     ingresos: { label: 'Ingresos', color: '#10b981' },
     gastos: { label: 'Gastos', color: '#ef4444' },
-    inversiones: { label: 'Inversiones', color: '#f59e0b' },
     ingresosTotales: { label: 'Ingresos Totales', color: '#10b981' },
     ingresosPasivos: { label: 'Ingresos Pasivos', color: '#f59e0b' },
     gastosMensuales: { label: 'Gastos Mensuales (promedio)', color: '#ef4444' },
@@ -76,7 +73,7 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
       <Card>
         <CardHeader className="px-3 sm:px-6">
           <CardTitle className="text-base sm:text-lg">Tendencias Mensuales</CardTitle>
-          <CardDescription className="text-xs sm:text-sm">Ingresos vs Gastos vs Inversiones mes a mes</CardDescription>
+          <CardDescription className="text-xs sm:text-sm">Ingresos, Gastos e Ingresos Pasivos mes a mes</CardDescription>
         </CardHeader>
         <CardContent className="px-1 sm:px-6">
           <ChartContainer config={chartConfig} className="h-[300px] sm:h-[300px] w-full">
@@ -89,7 +86,7 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
                 <Legend wrapperStyle={{ fontSize: 11 }} />
                 <Bar dataKey="ingresos" fill="#10b981" name="Ingresos" />
                 <Bar dataKey="gastos" fill="#ef4444" name="Gastos" />
-                <Bar dataKey="inversiones" fill="#f59e0b" name="Inversiones" />
+                <Bar dataKey="ingresosPasivos" fill="#f59e0b" name="Ingresos Pasivos" />
               </BarChart>
             </ResponsiveContainer>
           </ChartContainer>
