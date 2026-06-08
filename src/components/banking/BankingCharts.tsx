@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BankAccount, BankMovement } from '@/types/banking';
+import { useTransactions } from '@/hooks/useTransactions';
 import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
@@ -14,16 +15,25 @@ interface BankingChartsProps {
 const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4'];
 
 export const BankingCharts = ({ accounts, movements }: BankingChartsProps) => {
-  // Pie chart: saldo por banco
+  const { transactions } = useTransactions();
+
+  // Tasa de cambio USD→COP (último precio de transacciones, fallback 4200)
+  const lastDollarPrice = useMemo(() => {
+    const sorted = [...transactions].sort((a, b) => b.date.localeCompare(a.date));
+    return sorted.length > 0 ? sorted[0].dollarPrice : 4200;
+  }, [transactions]);
+
+  // Pie chart: saldo por banco (USD convertido a COP para comparar)
   const balanceByBank = useMemo(() => {
     return accounts
       .filter(a => a.activa)
       .map(a => ({
         name: `${a.nombreBanco} (${a.moneda})`,
-        value: a.saldoActual,
+        value: a.moneda === 'USD' ? a.saldoActual * lastDollarPrice : a.saldoActual,
+        saldoOriginal: a.saldoActual,
         moneda: a.moneda,
       }));
-  }, [accounts]);
+  }, [accounts, lastDollarPrice]);
 
   // Line chart: evolución de saldos por banco (basado en movimientos)
   const balanceEvolution = useMemo(() => {
@@ -178,7 +188,16 @@ export const BankingCharts = ({ accounts, movements }: BankingChartsProps) => {
                   <Cell key={i} fill={COLORS[i % COLORS.length]} />
                 ))}
               </Pie>
-              <Tooltip formatter={(v: number) => `$${v.toLocaleString('es-CO', { minimumFractionDigits: 2 })}`} />
+              <Tooltip
+                formatter={(v: number, _n, item: any) => {
+                  const m = item?.payload?.moneda;
+                  const orig = item?.payload?.saldoOriginal ?? v;
+                  if (m === 'USD') {
+                    return [`US$${orig.toLocaleString('es-CO', { minimumFractionDigits: 2 })} (≈ $${Math.round(v).toLocaleString('es-CO')} COP)`, 'Saldo'];
+                  }
+                  return [`$${v.toLocaleString('es-CO', { minimumFractionDigits: 2 })} COP`, 'Saldo'];
+                }}
+              />
             </PieChart>
           </ResponsiveContainer>
         </CardContent>
