@@ -32,7 +32,7 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible={isMobile ? 'offcanvas' : 'icon'}>
-      <SidebarContent>
+      <SidebarContent className="justify-center">
         <SidebarGroup>
           <SidebarGroupLabel>
             📊 Mis Finanzas
