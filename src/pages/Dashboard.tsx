@@ -73,19 +73,18 @@ const Dashboard = () => {
     if (patrimonio.bancoUSDenCOP > 0) items.push({ name: 'Bancos USD', value: patrimonio.bancoUSDenCOP });
     if (patrimonio.inversionesCOP > 0) items.push({ name: 'Inversiones USD', value: patrimonio.inversionesCOP });
     if (patrimonio.balanceFinanzas > 0) items.push({ name: 'Balance Finanzas', value: patrimonio.balanceFinanzas });
-    if (patrimonio.totalAhorros > 0) items.push({ name: 'Ahorros', value: patrimonio.totalAhorros });
     return items;
   }, [patrimonio]);
 
   // --- Evolución mensual del patrimonio ---
   const monthlyEvolution = useMemo(() => {
-    const monthMap = new Map<string, { bancos: number; inversiones: number; finanzas: number; ahorros: number }>();
+    const monthMap = new Map<string, { bancos: number; inversiones: number; finanzas: number }>();
 
     // Aggregate bank movements by month
     for (const acc of accounts.filter(a => a.activa)) {
       const now = new Date();
       const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-      if (!monthMap.has(key)) monthMap.set(key, { bancos: 0, inversiones: 0, finanzas: 0, ahorros: 0 });
+      if (!monthMap.has(key)) monthMap.set(key, { bancos: 0, inversiones: 0, finanzas: 0 });
       const val = acc.moneda === 'USD' ? acc.saldoActual * patrimonio.lastDollarPrice : acc.saldoActual;
       monthMap.get(key)!.bancos += val;
     }
@@ -93,7 +92,7 @@ const Dashboard = () => {
     // Aggregate transactions by month
     for (const tx of transactions) {
       const key = tx.date.substring(0, 7);
-      if (!monthMap.has(key)) monthMap.set(key, { bancos: 0, inversiones: 0, finanzas: 0, ahorros: 0 });
+      if (!monthMap.has(key)) monthMap.set(key, { bancos: 0, inversiones: 0, finanzas: 0 });
       const amount = tx.amountUSD * tx.dollarPrice;
       monthMap.get(key)!.inversiones += tx.type === 'compra' ? amount : -amount;
     }
@@ -101,38 +100,29 @@ const Dashboard = () => {
     // Aggregate finances by month
     for (const r of records) {
       const key = r.fecha.substring(0, 7);
-      if (!monthMap.has(key)) monthMap.set(key, { bancos: 0, inversiones: 0, finanzas: 0, ahorros: 0 });
+      if (!monthMap.has(key)) monthMap.set(key, { bancos: 0, inversiones: 0, finanzas: 0 });
       const entry = monthMap.get(key)!;
       if (r.tipo === 'ingreso') entry.finanzas += r.monto;
       else entry.finanzas -= r.monto;
     }
 
-    // Aggregate savings by month
-    for (const r of savingsRecords) {
-      const key = r.fecha.substring(0, 7);
-      if (!monthMap.has(key)) monthMap.set(key, { bancos: 0, inversiones: 0, finanzas: 0, ahorros: 0 });
-      monthMap.get(key)!.ahorros += r.monto;
-    }
-
     const sorted = [...monthMap.entries()].sort((a, b) => a[0].localeCompare(b[0]));
 
     // Cumulative
-    let cumBancos = 0, cumInv = 0, cumFin = 0, cumAhorros = 0;
+    let cumBancos = 0, cumInv = 0, cumFin = 0;
     return sorted.map(([mes, data]) => {
       cumBancos = data.bancos || cumBancos; // banks is snapshot, not cumulative
       cumInv += data.inversiones;
       cumFin += data.finanzas;
-      cumAhorros += data.ahorros;
       return {
         mes,
         Bancos: Math.round(cumBancos),
         Inversiones: Math.round(cumInv),
         Finanzas: Math.round(cumFin),
-        Ahorros: Math.round(cumAhorros),
-        Total: Math.round(cumBancos + cumInv + cumFin + cumAhorros),
+        Total: Math.round(cumBancos + cumInv + cumFin),
       };
     });
-  }, [transactions, records, accounts, savingsRecords, patrimonio.lastDollarPrice]);
+  }, [transactions, records, accounts, patrimonio.lastDollarPrice]);
 
   if (loading) {
     return (

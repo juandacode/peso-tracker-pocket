@@ -134,7 +134,7 @@ export const InvestmentCharts = ({ transactions }: InvestmentChartsProps) => {
                 <LineChart data={dollarPriceData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="date" />
-                  <YAxis />
+                  <YAxis domain={[2500, 5000]} ticks={[2500, 3000, 3500, 4000, 4500, 5000]} />
                   <ChartTooltip content={<ChartTooltipContent />} />
                   <Line 
                     type="monotone" 
