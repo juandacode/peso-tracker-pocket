@@ -4,9 +4,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
 import { CalendarDays } from 'lucide-react';
-import { FinanceRecord, CATEGORIAS_INGRESO, CATEGORIAS_GASTO, CATEGORIAS_INVERSION } from '@/types/finance';
+import { FinanceRecord, CATEGORIAS_INGRESO, CATEGORIAS_GASTO } from '@/types/finance';
 
 interface FinanceFormProps {
   onSubmit: (record: Omit<FinanceRecord, 'id'>) => void;
@@ -18,39 +17,50 @@ interface FinanceFormProps {
 export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }: FinanceFormProps) => {
   const [formData, setFormData] = useState({
     fecha: new Date().toISOString().split('T')[0],
-    tipo: '' as 'ingreso' | 'gasto' | 'inversion' | '',
+    tipo: '' as 'ingreso' | 'gasto' | 'ingreso_pasivo' | '',
     categoria: '',
     descripcion: '',
     monto: '',
-    esIngresoPasivo: false,
   });
 
   useEffect(() => {
     if (editingRecord) {
+      const uiTipo: 'ingreso' | 'gasto' | 'ingreso_pasivo' =
+        editingRecord.tipo === 'ingreso' && editingRecord.esIngresoPasivo
+          ? 'ingreso_pasivo'
+          : editingRecord.tipo === 'ingreso'
+            ? 'ingreso'
+            : 'gasto';
       setFormData({
         fecha: editingRecord.fecha,
-        tipo: editingRecord.tipo,
+        tipo: uiTipo,
         categoria: editingRecord.categoria,
         descripcion: editingRecord.descripcion,
         monto: editingRecord.monto.toString(),
-        esIngresoPasivo: editingRecord.esIngresoPasivo,
       });
     }
   }, [editingRecord]);
 
-  const categorias = formData.tipo === 'ingreso' ? CATEGORIAS_INGRESO : formData.tipo === 'gasto' ? CATEGORIAS_GASTO : formData.tipo === 'inversion' ? CATEGORIAS_INVERSION : [];
+  const categorias =
+    formData.tipo === 'ingreso' || formData.tipo === 'ingreso_pasivo'
+      ? CATEGORIAS_INGRESO
+      : formData.tipo === 'gasto'
+        ? CATEGORIAS_GASTO
+        : [];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.tipo || !formData.categoria || !formData.monto) return;
 
+    const isPasivo = formData.tipo === 'ingreso_pasivo';
+
     const recordData: Omit<FinanceRecord, 'id'> = {
       fecha: formData.fecha,
-      tipo: formData.tipo,
+      tipo: (isPasivo ? 'ingreso' : formData.tipo) as 'ingreso' | 'gasto' | 'inversion',
       categoria: formData.categoria,
       descripcion: formData.descripcion,
       monto: parseFloat(formData.monto),
-      esIngresoPasivo: formData.esIngresoPasivo,
+      esIngresoPasivo: isPasivo,
     };
 
     if (editingRecord && onUpdate) {
@@ -68,7 +78,6 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
       categoria: '',
       descripcion: '',
       monto: '',
-      esIngresoPasivo: false,
     });
     onCancelEdit?.();
   };
@@ -100,8 +109,8 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
         <Label>Tipo</Label>
         <Select
           value={formData.tipo}
-          onValueChange={(value: 'ingreso' | 'gasto' | 'inversion') =>
-            setFormData(prev => ({ ...prev, tipo: value, categoria: '', esIngresoPasivo: false }))
+          onValueChange={(value: 'ingreso' | 'gasto' | 'ingreso_pasivo') =>
+            setFormData(prev => ({ ...prev, tipo: value, categoria: '' }))
           }
         >
           <SelectTrigger>
@@ -110,7 +119,7 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
           <SelectContent>
             <SelectItem value="ingreso">Ingreso</SelectItem>
             <SelectItem value="gasto">Gasto</SelectItem>
-            <SelectItem value="inversion">Inversión</SelectItem>
+            <SelectItem value="ingreso_pasivo">Ingreso Pasivo</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -157,21 +166,6 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
           rows={2}
         />
       </div>
-
-      {formData.tipo === 'ingreso' && (
-        <div className="flex items-center space-x-2">
-          <Checkbox
-            id="pasivo"
-            checked={formData.esIngresoPasivo}
-            onCheckedChange={(checked) =>
-              setFormData(prev => ({ ...prev, esIngresoPasivo: checked === true }))
-            }
-          />
-          <Label htmlFor="pasivo" className="text-sm">
-            Es ingreso pasivo (inversiones, arriendos, dividendos)
-          </Label>
-        </div>
-      )}
 
       <div className="flex gap-2">
         <Button type="submit" className="flex-1" disabled={!formData.tipo || !formData.categoria || !formData.monto}>

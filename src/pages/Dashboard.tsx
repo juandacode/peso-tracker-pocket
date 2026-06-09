@@ -66,15 +66,18 @@ const Dashboard = () => {
     };
   }, [transactions, records, accounts, savingsRecords]);
 
-  // --- Distribución para pie chart ---
+  // --- Distribución para pie chart (desglosado por cuenta) ---
   const distribution = useMemo(() => {
     const items = [];
-    if (patrimonio.bancoCOP > 0) items.push({ name: 'Bancos COP', value: patrimonio.bancoCOP });
-    if (patrimonio.bancoUSDenCOP > 0) items.push({ name: 'Bancos USD', value: patrimonio.bancoUSDenCOP });
+    // Cuentas bancarias individuales
+    for (const acc of accounts.filter(a => a.activa)) {
+      const value = acc.moneda === 'USD' ? acc.saldoActual * patrimonio.lastDollarPrice : acc.saldoActual;
+      if (value > 0) items.push({ name: acc.nombreBanco, value });
+    }
     if (patrimonio.inversionesCOP > 0) items.push({ name: 'Inversiones USD', value: patrimonio.inversionesCOP });
     if (patrimonio.balanceFinanzas > 0) items.push({ name: 'Balance Finanzas', value: patrimonio.balanceFinanzas });
     return items;
-  }, [patrimonio]);
+  }, [accounts, patrimonio]);
 
   // --- Evolución mensual del patrimonio ---
   const monthlyEvolution = useMemo(() => {
@@ -119,7 +122,6 @@ const Dashboard = () => {
         Bancos: Math.round(cumBancos),
         Inversiones: Math.round(cumInv),
         Finanzas: Math.round(cumFin),
-        Total: Math.round(cumBancos + cumInv + cumFin),
       };
     });
   }, [transactions, records, accounts, patrimonio.lastDollarPrice]);
@@ -249,8 +251,6 @@ const Dashboard = () => {
                   <Line type="monotone" dataKey="Bancos" stroke="#3b82f6" strokeWidth={2} dot={{ r: 3 }} />
                   <Line type="monotone" dataKey="Inversiones" stroke="#10b981" strokeWidth={2} dot={{ r: 3 }} />
                   <Line type="monotone" dataKey="Finanzas" stroke="#8b5cf6" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="Ahorros" stroke="#ec4899" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="Total" stroke="#f59e0b" strokeWidth={3} dot={{ r: 4 }} />
                 </LineChart>
               </ResponsiveContainer>
             ) : (
