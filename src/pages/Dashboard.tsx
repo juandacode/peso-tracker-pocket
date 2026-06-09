@@ -72,7 +72,7 @@ const Dashboard = () => {
     // Cuentas bancarias individuales
     for (const acc of accounts.filter(a => a.activa)) {
       const value = acc.moneda === 'USD' ? acc.saldoActual * patrimonio.lastDollarPrice : acc.saldoActual;
-      if (value > 0) items.push({ name: acc.nombre, value });
+      if (value > 0) items.push({ name: acc.nombreBanco, value });
     }
     if (patrimonio.inversionesCOP > 0) items.push({ name: 'Inversiones USD', value: patrimonio.inversionesCOP });
     if (patrimonio.balanceFinanzas > 0) items.push({ name: 'Balance Finanzas', value: patrimonio.balanceFinanzas });
@@ -122,7 +122,6 @@ const Dashboard = () => {
         Bancos: Math.round(cumBancos),
         Inversiones: Math.round(cumInv),
         Finanzas: Math.round(cumFin),
-        Total: Math.round(cumBancos + cumInv + cumFin),
       };
     });
   }, [transactions, records, accounts, patrimonio.lastDollarPrice]);
