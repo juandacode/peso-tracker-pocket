@@ -66,15 +66,18 @@ const Dashboard = () => {
     };
   }, [transactions, records, accounts, savingsRecords]);
 
-  // --- Distribución para pie chart ---
+  // --- Distribución para pie chart (desglosado por cuenta) ---
   const distribution = useMemo(() => {
     const items = [];
-    if (patrimonio.bancoCOP > 0) items.push({ name: 'Bancos COP', value: patrimonio.bancoCOP });
-    if (patrimonio.bancoUSDenCOP > 0) items.push({ name: 'Bancos USD', value: patrimonio.bancoUSDenCOP });
+    // Cuentas bancarias individuales
+    for (const acc of accounts.filter(a => a.activa)) {
+      const value = acc.moneda === 'USD' ? acc.saldoActual * patrimonio.lastDollarPrice : acc.saldoActual;
+      if (value > 0) items.push({ name: acc.nombre, value });
+    }
     if (patrimonio.inversionesCOP > 0) items.push({ name: 'Inversiones USD', value: patrimonio.inversionesCOP });
     if (patrimonio.balanceFinanzas > 0) items.push({ name: 'Balance Finanzas', value: patrimonio.balanceFinanzas });
     return items;
-  }, [patrimonio]);
+  }, [accounts, patrimonio]);
 
   // --- Evolución mensual del patrimonio ---
   const monthlyEvolution = useMemo(() => {
