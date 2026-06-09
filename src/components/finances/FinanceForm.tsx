@@ -56,7 +56,7 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
 
     const recordData: Omit<FinanceRecord, 'id'> = {
       fecha: formData.fecha,
-      tipo: isPasivo ? 'ingreso' : formData.tipo,
+      tipo: (isPasivo ? 'ingreso' : formData.tipo) as 'ingreso' | 'gasto' | 'inversion',
       categoria: formData.categoria,
       descripcion: formData.descripcion,
       monto: parseFloat(formData.monto),
