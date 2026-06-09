@@ -251,8 +251,6 @@ const Dashboard = () => {
                   <Line type="monotone" dataKey="Bancos" stroke="#3b82f6" strokeWidth={2} dot={{ r: 3 }} />
                   <Line type="monotone" dataKey="Inversiones" stroke="#10b981" strokeWidth={2} dot={{ r: 3 }} />
                   <Line type="monotone" dataKey="Finanzas" stroke="#8b5cf6" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="Ahorros" stroke="#ec4899" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="Total" stroke="#f59e0b" strokeWidth={3} dot={{ r: 4 }} />
                 </LineChart>
               </ResponsiveContainer>
             ) : (
