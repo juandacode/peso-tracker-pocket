@@ -1,18 +1,21 @@
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building2, ArrowLeftRight, BarChart3 } from 'lucide-react';
+import { Building2, ArrowLeftRight, BarChart3, ArrowRightLeft } from 'lucide-react';
 import { useBanking } from '@/hooks/useBanking';
+import { useTransactions } from '@/hooks/useTransactions';
 import { useToast } from '@/hooks/use-toast';
 import { AccountForm } from '@/components/banking/AccountForm';
 import { AccountList } from '@/components/banking/AccountList';
 import { MovementForm } from '@/components/banking/MovementForm';
 import { MovementList } from '@/components/banking/MovementList';
+import { TransferForm } from '@/components/banking/TransferForm';
 import { BankingCharts } from '@/components/banking/BankingCharts';
 import { BankAccount } from '@/types/banking';
 
 const Banking = () => {
   const { accounts, movements, loading, addAccount, updateAccount, deleteAccount, addMovement, deleteMovement } = useBanking();
+  const { addTransaction } = useTransactions();
   const { toast } = useToast();
   const [editingAccount, setEditingAccount] = useState<BankAccount | null>(null);
 
@@ -42,6 +45,38 @@ const Banking = () => {
     toast({ title: 'Movimiento eliminado', variant: 'destructive', description: 'El saldo se revirtió.' });
   };
 
+  const handleTransfer = async (data: {
+    accountId: string;
+    fecha: string;
+    montoCOP: number;
+    montoUSD: number;
+    precioDolar: number;
+    descripcion: string;
+  }) => {
+    const account = accounts.find(a => a.id === data.accountId);
+    const descBase = data.descripcion?.trim() || 'Traslado a Inversiones USD';
+    await addMovement({
+      accountId: data.accountId,
+      fecha: data.fecha,
+      tipo: 'egreso',
+      monto: data.montoCOP,
+      descripcion: `[Traslado a Inversiones USD] ${descBase}`,
+      saldoPosterior: null,
+    });
+    await addTransaction({
+      date: data.fecha,
+      description: `[Traslado desde ${account?.nombreBanco ?? 'banco'}] ${descBase}`,
+      type: 'compra',
+      amountUSD: data.montoUSD,
+      dollarPrice: data.precioDolar,
+      totalPesos: data.montoCOP,
+    });
+    toast({
+      title: 'Traslado registrado',
+      description: `Egreso de $${data.montoCOP.toLocaleString('es-CO')} COP y compra de US$${data.montoUSD.toLocaleString('es-CO')}.`,
+    });
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -61,7 +96,7 @@ const Banking = () => {
       </div>
 
       <Tabs defaultValue="cuentas" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="cuentas" className="flex items-center gap-2">
             <Building2 className="h-4 w-4" />
             Cuentas
@@ -69,6 +104,10 @@ const Banking = () => {
           <TabsTrigger value="movimientos" className="flex items-center gap-2">
             <ArrowLeftRight className="h-4 w-4" />
             Movimientos
+          </TabsTrigger>
+          <TabsTrigger value="traslados" className="flex items-center gap-2">
+            <ArrowRightLeft className="h-4 w-4" />
+            Traslados
           </TabsTrigger>
           <TabsTrigger value="graficos" className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4" />
@@ -124,6 +163,39 @@ const Banking = () => {
               </CardHeader>
               <CardContent>
                 <MovementList movements={movements} accounts={accounts} onDelete={handleDeleteMovement} />
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="traslados" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Nuevo Traslado a Inversiones USD</CardTitle>
+                <CardDescription>Descuenta del banco y registra la compra USD</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <TransferForm accounts={accounts} onSubmit={handleTransfer} />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>¿Cómo funciona?</CardTitle>
+                <CardDescription>Vinculación entre módulos</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm text-muted-foreground">
+                <p>1. Selecciona la cuenta COP (ej. Bancolombia) desde la que pagas.</p>
+                <p>2. Indica los USD comprados y el precio del dólar usado.</p>
+                <p>3. Se creará automáticamente:</p>
+                <ul className="list-disc list-inside space-y-1 ml-2">
+                  <li>Un <strong>egreso</strong> en la cuenta bancaria (descuenta saldo).</li>
+                  <li>Una <strong>compra</strong> en Inversiones USD (suma al portafolio).</li>
+                </ul>
+                <p className="text-xs pt-2 border-t">
+                  Las descripciones quedan marcadas con <code>[Traslado...]</code> para identificarlas fácilmente.
+                </p>
               </CardContent>
             </Card>
           </div>
