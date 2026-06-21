@@ -6,6 +6,7 @@ export interface BankAccount {
   saldoActual: number;
   descripcion: string;
   activa: boolean;
+  esPasivo: boolean;
 }
 
 export interface BankMovement {

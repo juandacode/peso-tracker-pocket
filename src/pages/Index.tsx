@@ -18,6 +18,7 @@ export interface Transaction {
   amountUSD: number;
   dollarPrice: number;
   totalPesos: number;
+  ticker?: string;
 }
 
 const Index = () => {

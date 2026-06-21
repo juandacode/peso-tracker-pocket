@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
 import { BankAccount, BANCOS_COLOMBIA, TIPOS_CUENTA } from '@/types/banking';
 
 interface AccountFormProps {
@@ -20,6 +21,7 @@ export const AccountForm = ({ onSubmit, onUpdate, editingAccount, onCancelEdit }
     moneda: '' as 'USD' | 'COP' | '',
     saldoActual: '',
     descripcion: '',
+    esPasivo: false,
   });
 
   useEffect(() => {
@@ -30,6 +32,7 @@ export const AccountForm = ({ onSubmit, onUpdate, editingAccount, onCancelEdit }
         moneda: editingAccount.moneda,
         saldoActual: editingAccount.saldoActual.toString(),
         descripcion: editingAccount.descripcion,
+        esPasivo: editingAccount.esPasivo ?? false,
       });
     }
   }, [editingAccount]);
@@ -45,6 +48,7 @@ export const AccountForm = ({ onSubmit, onUpdate, editingAccount, onCancelEdit }
       saldoActual: parseFloat(form.saldoActual) || 0,
       descripcion: form.descripcion,
       activa: true,
+      esPasivo: form.esPasivo,
     };
 
     if (editingAccount && onUpdate) {
@@ -56,7 +60,7 @@ export const AccountForm = ({ onSubmit, onUpdate, editingAccount, onCancelEdit }
   };
 
   const resetForm = () => {
-    setForm({ nombreBanco: '', tipoCuenta: '', moneda: '', saldoActual: '', descripcion: '' });
+    setForm({ nombreBanco: '', tipoCuenta: '', moneda: '', saldoActual: '', descripcion: '', esPasivo: false });
     onCancelEdit?.();
   };
 
@@ -108,6 +112,16 @@ export const AccountForm = ({ onSubmit, onUpdate, editingAccount, onCancelEdit }
       <div className="space-y-2">
         <Label>Descripción (opcional)</Label>
         <Textarea placeholder="Ej: Cuenta nómina..." value={form.descripcion} onChange={e => setForm(p => ({ ...p, descripcion: e.target.value }))} rows={2} />
+      </div>
+
+      <div className="flex items-start justify-between rounded-lg border border-border p-3 gap-3">
+        <div className="space-y-0.5">
+          <Label className="text-sm">Cuenta "Por Entregar" / Dinero de terceros</Label>
+          <p className="text-xs text-muted-foreground">
+            Marca esta opción si el saldo (o parte de él) no es tuyo. Se restará del patrimonio.
+          </p>
+        </div>
+        <Switch checked={form.esPasivo} onCheckedChange={v => setForm(p => ({ ...p, esPasivo: v }))} />
       </div>
 
       <div className="flex gap-2">

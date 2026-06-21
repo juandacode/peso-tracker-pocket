@@ -17,6 +17,7 @@ export const useBanking = () => {
     saldoActual: Number(row.saldo_actual),
     descripcion: row.descripcion || '',
     activa: row.activa,
+    esPasivo: row.es_pasivo ?? false,
   });
 
   const convertMovement = (row: any): BankMovement => ({
@@ -63,6 +64,7 @@ export const useBanking = () => {
       saldo_actual: account.saldoActual,
       descripcion: account.descripcion,
       activa: account.activa,
+      es_pasivo: account.esPasivo,
     }).select().single();
 
     if (!error && data) setAccounts(prev => [...prev, convertAccount(data)]);
@@ -77,6 +79,7 @@ export const useBanking = () => {
       saldo_actual: account.saldoActual,
       descripcion: account.descripcion,
       activa: account.activa,
+      es_pasivo: account.esPasivo,
     }).eq('id', id).eq('user_id', user.id).select().single();
 
     if (!error && data) setAccounts(prev => prev.map(a => a.id === id ? convertAccount(data) : a));

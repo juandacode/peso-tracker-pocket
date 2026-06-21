@@ -19,6 +19,7 @@ export type Database = {
           activa: boolean
           created_at: string
           descripcion: string | null
+          es_pasivo: boolean
           id: string
           moneda: string
           nombre_banco: string
@@ -30,6 +31,7 @@ export type Database = {
           activa?: boolean
           created_at?: string
           descripcion?: string | null
+          es_pasivo?: boolean
           id?: string
           moneda?: string
           nombre_banco: string
@@ -41,6 +43,7 @@ export type Database = {
           activa?: boolean
           created_at?: string
           descripcion?: string | null
+          es_pasivo?: boolean
           id?: string
           moneda?: string
           nombre_banco?: string
@@ -165,6 +168,7 @@ export type Database = {
           id: string
           monto_usd: number
           precio_dolar_cop: number
+          ticker: string | null
           tipo_operacion: string
           total_pesos_cop: number
           user_id: string
@@ -176,6 +180,7 @@ export type Database = {
           id?: string
           monto_usd: number
           precio_dolar_cop: number
+          ticker?: string | null
           tipo_operacion: string
           total_pesos_cop: number
           user_id: string
@@ -187,6 +192,7 @@ export type Database = {
           id?: string
           monto_usd?: number
           precio_dolar_cop?: number
+          ticker?: string | null
           tipo_operacion?: string
           total_pesos_cop?: number
           user_id?: string
