@@ -28,6 +28,7 @@ export const TransactionForm = ({
     type: '' as 'compra' | 'retiro' | '',
     amountUSD: '',
     dollarPrice: '',
+    ticker: '',
   });
 
   // Load data when editing
@@ -39,6 +40,7 @@ export const TransactionForm = ({
         type: editingTransaction.type,
         amountUSD: editingTransaction.amountUSD.toString(),
         dollarPrice: editingTransaction.dollarPrice.toString(),
+        ticker: editingTransaction.ticker || '',
       });
     }
   }, [editingTransaction]);
@@ -61,6 +63,7 @@ export const TransactionForm = ({
       amountUSD: parseFloat(formData.amountUSD),
       dollarPrice: parseFloat(formData.dollarPrice),
       totalPesos,
+      ticker: formData.ticker.trim().toUpperCase(),
     };
 
     if (editingTransaction && onUpdate) {
@@ -80,6 +83,7 @@ export const TransactionForm = ({
       type: '',
       amountUSD: '',
       dollarPrice: '',
+      ticker: '',
     });
     if (onCancelEdit) {
       onCancelEdit();
@@ -178,6 +182,20 @@ export const TransactionForm = ({
           onChange={(e) => setFormData(prev => ({ ...prev, dollarPrice: e.target.value }))}
           required
         />
+      </div>
+
+      {/* Ticker (optional) */}
+      <div className="space-y-2">
+        <Label htmlFor="ticker">Ticker / Activo (opcional)</Label>
+        <Input
+          id="ticker"
+          type="text"
+          placeholder="Ej: VOO, AAPL, BTC"
+          value={formData.ticker}
+          onChange={(e) => setFormData(prev => ({ ...prev, ticker: e.target.value.toUpperCase() }))}
+          maxLength={20}
+        />
+        <p className="text-xs text-muted-foreground">Identifica la acción o ETF que compraste para ver resúmenes anuales.</p>
       </div>
 
       {/* Total Pesos (Calculated) */}

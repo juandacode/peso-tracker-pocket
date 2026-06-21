@@ -20,6 +20,7 @@ export const useTransactions = () => {
     amountUSD: dbTransaction.monto_usd,
     dollarPrice: dbTransaction.precio_dolar_cop,
     totalPesos: dbTransaction.total_pesos_cop,
+    ticker: (dbTransaction as any).ticker || '',
   });
 
   const fetchTransactions = async () => {
@@ -65,7 +66,8 @@ export const useTransactions = () => {
           monto_usd: transaction.amountUSD,
           precio_dolar_cop: transaction.dollarPrice,
           total_pesos_cop: transaction.totalPesos,
-        })
+          ticker: transaction.ticker?.trim() ? transaction.ticker.trim().toUpperCase() : null,
+        } as any)
         .select()
         .single();
 
@@ -94,7 +96,8 @@ export const useTransactions = () => {
           monto_usd: transaction.amountUSD,
           precio_dolar_cop: transaction.dollarPrice,
           total_pesos_cop: transaction.totalPesos,
-        })
+          ticker: transaction.ticker?.trim() ? transaction.ticker.trim().toUpperCase() : null,
+        } as any)
         .eq('id', id)
         .eq('user_id', user.id)
         .select()
