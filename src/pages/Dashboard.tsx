@@ -23,14 +23,22 @@ const Dashboard = () => {
 
   // --- Patrimonio total ---
   const patrimonio = useMemo(() => {
-    // Bancos COP
+    // Bancos COP propios (excluye cuentas "Por entregar")
     const bancoCOP = accounts
-      .filter(a => a.activa && a.moneda === 'COP')
+      .filter(a => a.activa && a.moneda === 'COP' && !a.esPasivo)
       .reduce((s, a) => s + a.saldoActual, 0);
 
-    // Bancos USD (convertir usando último precio del dólar conocido)
+    // Bancos USD propios (excluye pasivos)
     const bancoUSD = accounts
-      .filter(a => a.activa && a.moneda === 'USD')
+      .filter(a => a.activa && a.moneda === 'USD' && !a.esPasivo)
+      .reduce((s, a) => s + a.saldoActual, 0);
+
+    // Dinero "Por entregar" (terceros) — NO suma al patrimonio
+    const porEntregarCOP = accounts
+      .filter(a => a.activa && a.esPasivo && a.moneda === 'COP')
+      .reduce((s, a) => s + a.saldoActual, 0);
+    const porEntregarUSD = accounts
+      .filter(a => a.activa && a.esPasivo && a.moneda === 'USD')
       .reduce((s, a) => s + a.saldoActual, 0);
 
     // Último precio del dólar de transacciones
@@ -63,14 +71,16 @@ const Dashboard = () => {
       balanceFinanzas,
       totalAhorros,
       total,
+      porEntregarCOP,
+      porEntregarUSDenCOP: porEntregarUSD * lastDollarPrice,
     };
   }, [transactions, records, accounts, savingsRecords]);
 
   // --- Distribución para pie chart (desglosado por cuenta) ---
   const distribution = useMemo(() => {
     const items = [];
-    // Cuentas bancarias individuales
-    for (const acc of accounts.filter(a => a.activa)) {
+    // Cuentas bancarias propias (excluye "Por entregar")
+    for (const acc of accounts.filter(a => a.activa && !a.esPasivo)) {
       const value = acc.moneda === 'USD' ? acc.saldoActual * patrimonio.lastDollarPrice : acc.saldoActual;
       if (value > 0) items.push({ name: acc.nombreBanco, value });
     }
@@ -84,7 +94,7 @@ const Dashboard = () => {
     const monthMap = new Map<string, { bancos: number; inversiones: number; finanzas: number }>();
 
     // Aggregate bank movements by month
-    for (const acc of accounts.filter(a => a.activa)) {
+    for (const acc of accounts.filter(a => a.activa && !a.esPasivo)) {
       const now = new Date();
       const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
       if (!monthMap.has(key)) monthMap.set(key, { bancos: 0, inversiones: 0, finanzas: 0 });

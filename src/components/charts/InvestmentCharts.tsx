@@ -66,6 +66,21 @@ export const InvestmentCharts = ({ transactions }: InvestmentChartsProps) => {
 
   const monthlyChartData = Object.values(monthlyData);
 
+  // Resumen anual por ticker (solo compras con ticker)
+  const currentYear = new Date().getFullYear();
+  const tickerYearMap = transactions.reduce((acc, t) => {
+    if (!t.ticker) return acc;
+    const year = new Date(t.date).getFullYear();
+    if (year !== currentYear) return acc;
+    if (t.type !== 'compra') return acc;
+    if (!acc[t.ticker]) acc[t.ticker] = { ticker: t.ticker, usd: 0, cop: 0, count: 0 };
+    acc[t.ticker].usd += t.amountUSD;
+    acc[t.ticker].cop += t.totalPesos;
+    acc[t.ticker].count += 1;
+    return acc;
+  }, {} as Record<string, { ticker: string; usd: number; cop: number; count: number }>);
+  const tickerYearData = Object.values(tickerYearMap).sort((a, b) => b.usd - a.usd);
+
   const chartConfig = {
     balanceUSD: {
       label: "Balance USD",
@@ -200,6 +215,38 @@ export const InvestmentCharts = ({ transactions }: InvestmentChartsProps) => {
           </ChartContainer>
         </CardContent>
       </Card>
+
+      {/* Inversión por Ticker (año actual) */}
+      {tickerYearData.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Inversión por Activo — {currentYear}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ChartContainer config={{ usd: { label: 'USD invertidos', color: '#10b981' } }} className="h-[300px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={tickerYearData} layout="vertical" margin={{ left: 20 }}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis type="number" tickFormatter={v => `$${v.toFixed(0)}`} />
+                  <YAxis type="category" dataKey="ticker" width={70} />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <Bar dataKey="usd" fill="#10b981" name="USD invertidos" />
+                </BarChart>
+              </ResponsiveContainer>
+            </ChartContainer>
+            <div className="mt-4 space-y-1 text-sm">
+              {tickerYearData.map(t => (
+                <div key={t.ticker} className="flex justify-between border-b py-1">
+                  <span className="font-mono font-medium">{t.ticker}</span>
+                  <span className="text-muted-foreground">
+                    {t.count} compras · ${t.usd.toFixed(2)} USD · ${t.cop.toLocaleString('es-CO', { maximumFractionDigits: 0 })} COP
+                  </span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 };
