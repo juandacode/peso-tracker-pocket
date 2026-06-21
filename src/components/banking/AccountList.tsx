@@ -52,6 +52,9 @@ export const AccountList = ({ accounts, onEdit, onDelete }: AccountListProps) =>
                   <div className="flex items-center gap-2">
                     <Badge variant="outline" className="text-xs">{account.tipoCuenta}</Badge>
                     <Badge variant={account.moneda === 'USD' ? 'default' : 'secondary'} className="text-xs">{account.moneda}</Badge>
+                    {account.esPasivo && (
+                      <Badge variant="destructive" className="text-xs">Por Entregar</Badge>
+                    )}
                   </div>
                 </div>
               </div>
