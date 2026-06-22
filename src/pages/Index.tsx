@@ -4,10 +4,11 @@ import { TransactionList } from '@/components/transactions/TransactionList';
 import { SummaryCards } from '@/components/summary/SummaryCards';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { DollarSign, TrendingUp, PieChart } from 'lucide-react';
+import { DollarSign, TrendingUp, PieChart, Layers } from 'lucide-react';
 import { useTransactions } from '@/hooks/useTransactions';
 import { useToast } from '@/hooks/use-toast';
 import { InvestmentCharts } from '@/components/charts/InvestmentCharts';
+import { InvestmentTickerSummary } from '@/components/charts/InvestmentTickerSummary';
 import { BackupManager } from '@/components/backup/BackupManager';
 
 export interface Transaction {
@@ -101,7 +102,7 @@ const Index = () => {
 
         {/* Main Content */}
         <Tabs defaultValue="transactions" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="transactions" className="flex items-center gap-2">
               <DollarSign className="h-4 w-4" />
               Transacciones
@@ -109,6 +110,10 @@ const Index = () => {
             <TabsTrigger value="charts" className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4" />
               Gráficos
+            </TabsTrigger>
+            <TabsTrigger value="tickers" className="flex items-center gap-2">
+              <Layers className="h-4 w-4" />
+              Por Activo
             </TabsTrigger>
             <TabsTrigger value="backup" className="flex items-center gap-2">
               <PieChart className="h-4 w-4" />
@@ -170,6 +175,20 @@ const Index = () => {
               </CardHeader>
               <CardContent>
                 <InvestmentCharts transactions={transactions} />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="tickers">
+            <Card>
+              <CardHeader>
+                <CardTitle>Resumen por Activo</CardTitle>
+                <CardDescription>
+                  Total invertido en USD, COP y número de compras por ticker y por año
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <InvestmentTickerSummary transactions={transactions} />
               </CardContent>
             </Card>
           </TabsContent>
