@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "sdk_version": "0.26.1",
+  "path": "/functions/v1/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://haiysydmuqsuyspunbwz.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "peso-tracker-pocket",
+      "version": "0.1.0",
+      "title": "peso-tracker-pocket"
+    },
+    "tools": [
+      {
+        "name": "net_worth_summary",
+        "title": "Resumen de patrimonio",
+        "description": "Calcula un resumen del patrimonio: saldos bancarios por moneda (excluyendo dinero por entregar), total invertido en USD y balance de finanzas personales.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_bank_accounts",
+        "title": "Listar cuentas bancarias",
+        "description": "Lista las cuentas bancarias del usuario con su saldo actual, moneda y si es dinero por entregar.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "soloActivas": {
+              "type": "boolean",
+              "default": true,
+              "description": "Devolver solo cuentas activas."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_investments",
+        "title": "Listar inversiones USD",
+        "description": "Lista las transacciones de inversión en USD (compras y retiros) del usuario, opcionalmente filtradas por año o ticker.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "year": {
+              "type": "integer",
+              "minimum": 1990,
+              "maximum": 2100,
+              "description": "Filtrar por año (ej. 2026)."
+            },
+            "ticker": {
+              "type": "string",
+              "description": "Filtrar por ticker, ej. VOO."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "description": "Máximo de filas a devolver."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "add_investment",
+        "title": "Registrar inversión USD",
+        "description": "Registra una compra o retiro de inversión en USD para el usuario autenticado.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "description": "Fecha de la operación en formato YYYY-MM-DD."
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "compra",
+                "retiro"
+              ],
+              "description": "Tipo de operación."
+            },
+            "amountUSD": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Monto en dólares."
+            },
+            "dollarPrice": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Precio del dólar en COP."
+            },
+            "description": {
+              "type": "string",
+              "default": "",
+              "description": "Descripción opcional."
+            },
+            "ticker": {
+              "type": "string",
+              "description": "Ticker del activo, ej. VOO."
+            }
+          },
+          "required": [
+            "date",
+            "type",
+            "amountUSD",
+            "dollarPrice"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_finance_records",
+        "title": "Listar ingresos y gastos",
+        "description": "Lista los registros de finanzas personales (ingresos, gastos, ingresos pasivos) del usuario.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "ingreso",
+                "gasto",
+                "inversion"
+              ],
+              "description": "Filtrar por tipo de registro."
+            },
+            "year": {
+              "type": "integer",
+              "minimum": 1990,
+              "maximum": 2100,
+              "description": "Filtrar por año."
+            },
+            "month": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12,
+              "description": "Filtrar por mes (requiere year)."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "description": "Máximo de filas."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "add_finance_record",
+        "title": "Registrar ingreso o gasto",
+        "description": "Crea un registro de finanzas personales (ingreso, gasto o ingreso pasivo) en COP.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "fecha": {
+              "type": "string",
+              "description": "Fecha en formato YYYY-MM-DD."
+            },
+            "tipo": {
+              "type": "string",
+              "enum": [
+                "ingreso",
+                "gasto"
+              ],
+              "description": "Tipo de registro."
+            },
+            "categoria": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Categoría, ej. Salario, Vivienda."
+            },
+            "monto": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Monto en COP."
+            },
+            "descripcion": {
+              "type": "string",
+              "default": "",
+              "description": "Descripción opcional."
+            },
+            "esIngresoPasivo": {
+              "type": "boolean",
+              "default": false,
+              "description": "Marca el ingreso como pasivo."
+            }
+          },
+          "required": [
+            "fecha",
+            "tipo",
+            "categoria",
+            "monto"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

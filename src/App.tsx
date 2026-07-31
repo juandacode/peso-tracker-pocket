@@ -12,6 +12,7 @@ import Index from "./pages/Index";
 import Finances from "./pages/Finances";
 import Banking from "./pages/Banking";
 import NotFound from "./pages/NotFound";
+import OAuthConsent from "./pages/OAuthConsent";
 
 const queryClient = new QueryClient();
 
@@ -53,7 +54,10 @@ const App = () => (
       <Sonner />
       <AuthProvider>
         <BrowserRouter>
-          <AppContent />
+          <Routes>
+            <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
+            <Route path="*" element={<AppContent />} />
+          </Routes>
         </BrowserRouter>
       </AuthProvider>
     </TooltipProvider>
