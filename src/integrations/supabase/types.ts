@@ -133,6 +133,90 @@ export type Database = {
         }
         Relationships: []
       }
+      renta_config: {
+        Row: {
+          anio: number
+          created_at: string
+          id: string
+          notas: string | null
+          trm_cierre: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          anio: number
+          created_at?: string
+          id?: string
+          notas?: string | null
+          trm_cierre?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          anio?: number
+          created_at?: string
+          id?: string
+          notas?: string | null
+          trm_cierre?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      renta_patrimonio: {
+        Row: {
+          anio: number
+          categoria: string
+          corte: string
+          created_at: string
+          descripcion: string
+          id: string
+          moneda: string
+          naturaleza: string
+          notas: string | null
+          origen: string
+          tasa_cambio: number | null
+          updated_at: string
+          user_id: string
+          valor_cop: number
+          valor_origen: number
+        }
+        Insert: {
+          anio: number
+          categoria: string
+          corte: string
+          created_at?: string
+          descripcion?: string
+          id?: string
+          moneda?: string
+          naturaleza: string
+          notas?: string | null
+          origen?: string
+          tasa_cambio?: number | null
+          updated_at?: string
+          user_id: string
+          valor_cop?: number
+          valor_origen?: number
+        }
+        Update: {
+          anio?: number
+          categoria?: string
+          corte?: string
+          created_at?: string
+          descripcion?: string
+          id?: string
+          moneda?: string
+          naturaleza?: string
+          notas?: string | null
+          origen?: string
+          tasa_cambio?: number | null
+          updated_at?: string
+          user_id?: string
+          valor_cop?: number
+          valor_origen?: number
+        }
+        Relationships: []
+      }
       savings: {
         Row: {
           created_at: string
