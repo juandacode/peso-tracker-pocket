@@ -196,6 +196,55 @@ const Index = () => {
             </div>
           </TabsContent>
 
+          <TabsContent value="portfolio" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>
+                    {editingPosition ? 'Editar operación' : 'Nueva compra de activo'}
+                  </CardTitle>
+                  <CardDescription>
+                    Registra acciones o ETFs usando los dólares que ya ingresaste al módulo
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <PositionForm
+                    onSubmit={handleAddPosition}
+                    onUpdate={handleUpdatePosition}
+                    editingPosition={editingPosition}
+                    onCancelEdit={() => setEditingPosition(null)}
+                    usdDisponible={disponible}
+                    tasaSugerida={tasaSugerida}
+                  />
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Operaciones por activo</CardTitle>
+                  <CardDescription>Historial de compras y ventas de acciones o ETFs</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <PositionList
+                    positions={positions}
+                    onEdit={setEditingPosition}
+                    onDelete={handleDeletePosition}
+                  />
+                </CardContent>
+              </Card>
+            </div>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Resumen del portafolio</CardTitle>
+                <CardDescription>Costo fiscal acumulado por activo y efectivo en dólares sin invertir</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <PortfolioSummary positions={positions} transactions={transactions} />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           <TabsContent value="charts">
             <Card>
               <CardHeader>
