@@ -4,11 +4,17 @@ import { TransactionList } from '@/components/transactions/TransactionList';
 import { SummaryCards } from '@/components/summary/SummaryCards';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { DollarSign, TrendingUp, PieChart, Layers } from 'lucide-react';
+import { DollarSign, TrendingUp, PieChart, Layers, Briefcase } from 'lucide-react';
 import { useTransactions } from '@/hooks/useTransactions';
+import { usePositions } from '@/hooks/usePositions';
 import { useToast } from '@/hooks/use-toast';
 import { InvestmentCharts } from '@/components/charts/InvestmentCharts';
 import { InvestmentTickerSummary } from '@/components/charts/InvestmentTickerSummary';
+import { PositionForm } from '@/components/positions/PositionForm';
+import { PositionList } from '@/components/positions/PositionList';
+import { PortfolioSummary } from '@/components/positions/PortfolioSummary';
+import { Position, PositionInput } from '@/types/positions';
+import { usdDisponible, costoPromedioDolar } from '@/lib/portfolio';
 import { BackupManager } from '@/components/backup/BackupManager';
 
 export interface Transaction {
@@ -24,8 +30,29 @@ export interface Transaction {
 
 const Index = () => {
   const { transactions, loading, addTransaction, updateTransaction, deleteTransaction } = useTransactions();
+  const { positions, addPosition, updatePosition, deletePosition } = usePositions();
   const { toast } = useToast();
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
+  const [editingPosition, setEditingPosition] = useState<Position | null>(null);
+
+  const disponible = usdDisponible(transactions, positions);
+  const tasaSugerida = costoPromedioDolar(transactions);
+
+  const handleAddPosition = async (input: PositionInput) => {
+    await addPosition(input);
+    toast({ title: 'Operación registrada', description: `${input.tipo === 'compra' ? 'Compra' : 'Venta'} de ${input.ticker} guardada.` });
+  };
+
+  const handleUpdatePosition = async (id: string, input: PositionInput) => {
+    await updatePosition(id, input);
+    setEditingPosition(null);
+    toast({ title: 'Operación actualizada', description: 'Los cambios se han guardado correctamente.' });
+  };
+
+  const handleDeletePosition = async (id: string) => {
+    await deletePosition(id);
+    toast({ title: 'Operación eliminada', variant: 'destructive' });
+  };
 
 
 
@@ -102,10 +129,14 @@ const Index = () => {
 
         {/* Main Content */}
         <Tabs defaultValue="transactions" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5">
             <TabsTrigger value="transactions" className="flex items-center gap-2">
               <DollarSign className="h-4 w-4" />
               Transacciones
+            </TabsTrigger>
+            <TabsTrigger value="portfolio" className="flex items-center gap-2">
+              <Briefcase className="h-4 w-4" />
+              Portafolio
             </TabsTrigger>
             <TabsTrigger value="charts" className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4" />
