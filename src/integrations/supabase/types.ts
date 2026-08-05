@@ -133,6 +133,60 @@ export type Database = {
         }
         Relationships: []
       }
+      investment_positions: {
+        Row: {
+          acciones: number
+          comision_usd: number
+          created_at: string
+          fecha: string
+          id: string
+          nombre: string | null
+          notas: string | null
+          precio_accion_usd: number
+          tasa_cop: number | null
+          ticker: string
+          tipo: string
+          total_cop: number | null
+          total_usd: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          acciones?: number
+          comision_usd?: number
+          created_at?: string
+          fecha: string
+          id?: string
+          nombre?: string | null
+          notas?: string | null
+          precio_accion_usd?: number
+          tasa_cop?: number | null
+          ticker: string
+          tipo?: string
+          total_cop?: number | null
+          total_usd?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          acciones?: number
+          comision_usd?: number
+          created_at?: string
+          fecha?: string
+          id?: string
+          nombre?: string | null
+          notas?: string | null
+          precio_accion_usd?: number
+          tasa_cop?: number | null
+          ticker?: string
+          tipo?: string
+          total_cop?: number | null
+          total_usd?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       renta_config: {
         Row: {
           anio: number
