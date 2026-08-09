@@ -16,6 +16,10 @@ export const useFinances = () => {
     descripcion: row.descripcion || '',
     monto: Number(row.monto),
     esIngresoPasivo: row.es_ingreso_pasivo || false,
+    clasificacionFiscal: row.clasificacion_fiscal || 'no_definido',
+    esDeTerceros: row.es_de_terceros || false,
+    retencion: Number(row.retencion || 0),
+    soporteRef: row.soporte_ref || '',
   });
 
   const fetchRecords = async () => {
@@ -60,6 +64,10 @@ export const useFinances = () => {
           descripcion: record.descripcion,
           monto: record.monto,
           es_ingreso_pasivo: record.esIngresoPasivo,
+          clasificacion_fiscal: record.clasificacionFiscal || 'no_definido',
+          es_de_terceros: record.esDeTerceros ?? false,
+          retencion: record.retencion || 0,
+          soporte_ref: record.soporteRef || null,
         })
         .select()
         .single();
@@ -88,6 +96,10 @@ export const useFinances = () => {
           descripcion: record.descripcion,
           monto: record.monto,
           es_ingreso_pasivo: record.esIngresoPasivo,
+          clasificacion_fiscal: record.clasificacionFiscal || 'no_definido',
+          es_de_terceros: record.esDeTerceros ?? false,
+          retencion: record.retencion || 0,
+          soporte_ref: record.soporteRef || null,
         })
         .eq('id', id)
         .eq('user_id', user.id)
