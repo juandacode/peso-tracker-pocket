@@ -18,8 +18,11 @@ export type Database = {
         Row: {
           activa: boolean
           created_at: string
+          cuenta_pago_id: string | null
+          cupo_total: number | null
           descripcion: string | null
           es_pasivo: boolean
+          es_tarjeta_credito: boolean
           id: string
           moneda: string
           nombre_banco: string
@@ -30,8 +33,11 @@ export type Database = {
         Insert: {
           activa?: boolean
           created_at?: string
+          cuenta_pago_id?: string | null
+          cupo_total?: number | null
           descripcion?: string | null
           es_pasivo?: boolean
+          es_tarjeta_credito?: boolean
           id?: string
           moneda?: string
           nombre_banco: string
@@ -42,8 +48,11 @@ export type Database = {
         Update: {
           activa?: boolean
           created_at?: string
+          cuenta_pago_id?: string | null
+          cupo_total?: number | null
           descripcion?: string | null
           es_pasivo?: boolean
+          es_tarjeta_credito?: boolean
           id?: string
           moneda?: string
           nombre_banco?: string
@@ -51,40 +60,60 @@ export type Database = {
           tipo_cuenta?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "bank_accounts_cuenta_pago_id_fkey"
+            columns: ["cuenta_pago_id"]
+            isOneToOne: false
+            referencedRelation: "bank_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       bank_movements: {
         Row: {
           account_id: string
+          clasificacion: string
           created_at: string
           descripcion: string | null
+          es_conciliado: boolean
           fecha: string
           id: string
           monto: number
           saldo_posterior: number | null
+          soporte_ref: string | null
           tipo: string
+          titular_tercero: string | null
           user_id: string
         }
         Insert: {
           account_id: string
+          clasificacion?: string
           created_at?: string
           descripcion?: string | null
+          es_conciliado?: boolean
           fecha: string
           id?: string
           monto: number
           saldo_posterior?: number | null
+          soporte_ref?: string | null
           tipo: string
+          titular_tercero?: string | null
           user_id: string
         }
         Update: {
           account_id?: string
+          clasificacion?: string
           created_at?: string
           descripcion?: string | null
+          es_conciliado?: boolean
           fecha?: string
           id?: string
           monto?: number
           saldo_posterior?: number | null
+          soporte_ref?: string | null
           tipo?: string
+          titular_tercero?: string | null
           user_id?: string
         }
         Relationships: [
@@ -100,34 +129,46 @@ export type Database = {
       income_expenses: {
         Row: {
           categoria: string
+          clasificacion_fiscal: string
           created_at: string
           descripcion: string | null
+          es_de_terceros: boolean
           es_ingreso_pasivo: boolean
           fecha: string
           id: string
           monto: number
+          retencion: number
+          soporte_ref: string | null
           tipo: string
           user_id: string
         }
         Insert: {
           categoria: string
+          clasificacion_fiscal?: string
           created_at?: string
           descripcion?: string | null
+          es_de_terceros?: boolean
           es_ingreso_pasivo?: boolean
           fecha: string
           id?: string
           monto: number
+          retencion?: number
+          soporte_ref?: string | null
           tipo: string
           user_id: string
         }
         Update: {
           categoria?: string
+          clasificacion_fiscal?: string
           created_at?: string
           descripcion?: string | null
+          es_de_terceros?: boolean
           es_ingreso_pasivo?: boolean
           fecha?: string
           id?: string
           monto?: number
+          retencion?: number
+          soporte_ref?: string | null
           tipo?: string
           user_id?: string
         }
