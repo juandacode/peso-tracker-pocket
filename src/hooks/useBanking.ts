@@ -18,6 +18,9 @@ export const useBanking = () => {
     descripcion: row.descripcion || '',
     activa: row.activa,
     esPasivo: row.es_pasivo ?? false,
+    esTarjetaCredito: row.es_tarjeta_credito ?? false,
+    cupoTotal: row.cupo_total !== null && row.cupo_total !== undefined ? Number(row.cupo_total) : null,
+    cuentaPagoId: row.cuenta_pago_id ?? null,
   });
 
   const convertMovement = (row: any): BankMovement => ({
@@ -28,6 +31,10 @@ export const useBanking = () => {
     monto: Number(row.monto),
     descripcion: row.descripcion || '',
     saldoPosterior: row.saldo_posterior ? Number(row.saldo_posterior) : null,
+    clasificacion: row.clasificacion ?? 'personal',
+    esConciliado: row.es_conciliado ?? false,
+    soporteRef: row.soporte_ref ?? '',
+    titularTercero: row.titular_tercero ?? '',
   });
 
   const fetchData = async () => {
@@ -65,6 +72,9 @@ export const useBanking = () => {
       descripcion: account.descripcion,
       activa: account.activa,
       es_pasivo: account.esPasivo,
+      es_tarjeta_credito: account.esTarjetaCredito,
+      cupo_total: account.cupoTotal,
+      cuenta_pago_id: account.cuentaPagoId,
     }).select().single();
 
     if (!error && data) setAccounts(prev => [...prev, convertAccount(data)]);
@@ -80,6 +90,9 @@ export const useBanking = () => {
       descripcion: account.descripcion,
       activa: account.activa,
       es_pasivo: account.esPasivo,
+      es_tarjeta_credito: account.esTarjetaCredito,
+      cupo_total: account.cupoTotal,
+      cuenta_pago_id: account.cuentaPagoId,
     }).eq('id', id).eq('user_id', user.id).select().single();
 
     if (!error && data) setAccounts(prev => prev.map(a => a.id === id ? convertAccount(data) : a));
@@ -114,6 +127,10 @@ export const useBanking = () => {
       monto: movement.monto,
       descripcion: movement.descripcion,
       saldo_posterior: newBalance,
+      clasificacion: movement.clasificacion || 'personal',
+      es_conciliado: movement.esConciliado ?? false,
+      soporte_ref: movement.soporteRef || null,
+      titular_tercero: movement.titularTercero || null,
     }).select().single();
 
     if (!error && data) {
@@ -122,6 +139,7 @@ export const useBanking = () => {
       await supabase.from('bank_accounts').update({ saldo_actual: newBalance }).eq('id', movement.accountId).eq('user_id', user.id);
       setAccounts(prev => prev.map(a => a.id === movement.accountId ? { ...a, saldoActual: newBalance } : a));
     }
+    return true;
   };
 
   const deleteMovement = async (id: string) => {
