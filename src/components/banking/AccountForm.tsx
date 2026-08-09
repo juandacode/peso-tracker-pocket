@@ -16,7 +16,7 @@ interface AccountFormProps {
   accounts?: BankAccount[];
 }
 
-export const AccountForm = ({ onSubmit, onUpdate, editingAccount, onCancelEdit }: AccountFormProps) => {
+export const AccountForm = ({ onSubmit, onUpdate, editingAccount, onCancelEdit, accounts = [] }: AccountFormProps) => {
   const [form, setForm] = useState({
     nombreBanco: '',
     tipoCuenta: '',
