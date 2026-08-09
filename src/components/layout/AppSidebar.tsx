@@ -1,4 +1,4 @@
-import { LayoutDashboard, DollarSign, Wallet, Building2, Receipt, LogOut } from 'lucide-react';
+import { LayoutDashboard, DollarSign, Wallet, Building2, Receipt, LogOut, BookOpen, Database } from 'lucide-react';
 import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -22,6 +22,8 @@ const navItems = [
   { title: 'Finanzas Personales', url: '/finanzas', icon: Wallet },
   { title: 'Cuentas Bancarias', url: '/banco', icon: Building2 },
   { title: 'Renta', url: '/renta', icon: Receipt },
+  { title: 'Guía Fiscal', url: '/guia', icon: BookOpen },
+  { title: 'Datos y Backup', url: '/datos', icon: Database },
 ];
 
 export function AppSidebar() {
