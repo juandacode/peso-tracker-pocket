@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building2, ArrowLeftRight, BarChart3, ArrowRightLeft } from 'lucide-react';
+import { Building2, ArrowLeftRight, BarChart3, ArrowRightLeft, CreditCard, FileSpreadsheet } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useBanking } from '@/hooks/useBanking';
 import { useTransactions } from '@/hooks/useTransactions';
 import { useToast } from '@/hooks/use-toast';
@@ -10,7 +11,9 @@ import { AccountList } from '@/components/banking/AccountList';
 import { MovementForm } from '@/components/banking/MovementForm';
 import { MovementList } from '@/components/banking/MovementList';
 import { TransferForm } from '@/components/banking/TransferForm';
+import { CardPaymentForm } from '@/components/banking/CardPaymentForm';
 import { BankingCharts } from '@/components/banking/BankingCharts';
+import { exportMovementsExcel } from '@/lib/exportExcel';
 import { BankAccount } from '@/types/banking';
 
 const Banking = () => {
@@ -62,6 +65,10 @@ const Banking = () => {
       monto: data.montoCOP,
       descripcion: `[Traslado a Inversiones USD] ${descBase}`,
       saldoPosterior: null,
+      clasificacion: 'traslado',
+      esConciliado: false,
+      soporteRef: '',
+      titularTercero: '',
     });
     await addTransaction({
       date: data.fecha,
@@ -77,6 +84,49 @@ const Banking = () => {
     });
   };
 
+  const handleCardPayment = async (data: { cardId: string; bankId: string; fecha: string; monto: number; descripcion: string }) => {
+    const card = accounts.find(a => a.id === data.cardId);
+    const bank = accounts.find(a => a.id === data.bankId);
+    const desc = data.descripcion?.trim() || 'Pago de tarjeta de crédito';
+
+    await addMovement({
+      accountId: data.bankId,
+      fecha: data.fecha,
+      tipo: 'egreso',
+      monto: data.monto,
+      descripcion: `[Pago tarjeta ${card?.nombreBanco ?? ''}] ${desc}`,
+      saldoPosterior: null,
+      clasificacion: 'pago_tarjeta',
+      esConciliado: false,
+      soporteRef: '',
+      titularTercero: '',
+    });
+
+    // Abono a la tarjeta: baja la deuda (saldo de la tarjeta)
+    await addMovement({
+      accountId: data.cardId,
+      fecha: data.fecha,
+      tipo: 'egreso',
+      monto: data.monto,
+      descripcion: `[Abono desde ${bank?.nombreBanco ?? 'banco'}] ${desc}`,
+      saldoPosterior: null,
+      clasificacion: 'pago_tarjeta',
+      esConciliado: false,
+      soporteRef: '',
+      titularTercero: '',
+    });
+
+    toast({
+      title: 'Pago registrado',
+      description: `Se descontó $${data.monto.toLocaleString('es-CO')} del banco y bajó la deuda de la tarjeta.`,
+    });
+  };
+
+  const handleExportExcel = () => {
+    exportMovementsExcel(movements, accounts);
+    toast({ title: 'Excel generado', description: `${movements.length} movimientos exportados.` });
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -90,13 +140,19 @@ const Banking = () => {
 
   return (
     <div className="p-2 sm:p-4 max-w-7xl mx-auto overflow-x-hidden w-full">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold mb-1">🏦 Cuentas Bancarias</h1>
-        <p className="text-muted-foreground">Administra tus cuentas y movimientos bancarios</p>
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-bold mb-1">🏦 Cuentas Bancarias</h1>
+          <p className="text-muted-foreground">Administra tus cuentas, tarjetas y movimientos bancarios</p>
+        </div>
+        <Button variant="outline" onClick={handleExportExcel} className="gap-2">
+          <FileSpreadsheet className="h-4 w-4" />
+          Exportar a Excel
+        </Button>
       </div>
 
       <Tabs defaultValue="cuentas" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="cuentas" className="flex items-center gap-2">
             <Building2 className="h-4 w-4" />
             Cuentas
@@ -108,6 +164,10 @@ const Banking = () => {
           <TabsTrigger value="traslados" className="flex items-center gap-2">
             <ArrowRightLeft className="h-4 w-4" />
             Traslados
+          </TabsTrigger>
+          <TabsTrigger value="tarjetas" className="flex items-center gap-2">
+            <CreditCard className="h-4 w-4" />
+            Tarjetas
           </TabsTrigger>
           <TabsTrigger value="graficos" className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4" />
@@ -128,6 +188,7 @@ const Banking = () => {
                   onUpdate={handleUpdateAccount}
                   editingAccount={editingAccount}
                   onCancelEdit={() => setEditingAccount(null)}
+                  accounts={accounts}
                 />
               </CardContent>
             </Card>
@@ -195,6 +256,36 @@ const Banking = () => {
                 </ul>
                 <p className="text-xs pt-2 border-t">
                   Las descripciones quedan marcadas con <code>[Traslado...]</code> para identificarlas fácilmente.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="tarjetas" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Pago de Tarjeta de Crédito</CardTitle>
+                <CardDescription>Descuenta del banco y baja la deuda de la tarjeta</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <CardPaymentForm accounts={accounts} onSubmit={handleCardPayment} />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Cómo manejar la tarjeta</CardTitle>
+                <CardDescription>Evita duplicar gastos</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm text-muted-foreground">
+                <p>1. Crea la tarjeta como cuenta y marca “Es tarjeta de crédito”. Su saldo es la <strong>deuda</strong>.</p>
+                <p>2. Cada compra con la tarjeta se registra en Movimientos como <strong>ingreso</strong> en la tarjeta (aumenta la deuda) con clasificación “Compra con tarjeta”.</p>
+                <p>3. Cuando pagas, usa este formulario: se crea el egreso en el banco y el abono que reduce la deuda.</p>
+                <p className="text-xs pt-2 border-t">
+                  El pago de la tarjeta <strong>no es un gasto</strong>: el gasto ya lo contaste en la compra.
+                  Solo intereses y cuota de manejo se registran como gasto adicional.
                 </p>
               </CardContent>
             </Card>
