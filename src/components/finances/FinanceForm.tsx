@@ -175,6 +175,74 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
         />
       </div>
 
+      {formData.tipo && (
+        <>
+          <div className="space-y-2">
+            <Label className="flex items-center gap-2">
+              Clasificación fiscal
+              <InfoTip title="Gravado, exento, no constitutivo…">
+                <p>
+                  <strong>Gravado:</strong> ingreso normal que sí paga impuesto.
+                </p>
+                <p>
+                  <strong>Exento:</strong> sí se declara, pero la ley lo libera de impuesto (tiene topes).
+                </p>
+                <p>
+                  <strong>No constitutivo de renta:</strong> ni se considera renta (ej. aportes obligatorios a salud y pensión).
+                </p>
+                <p>
+                  <strong>Deducible:</strong> gasto o costo con factura que puedes restar de tus ingresos.
+                </p>
+                <p>Si tienes dudas, deja “Sin clasificar” y ajústalo después.</p>
+              </InfoTip>
+            </Label>
+            <Select
+              value={formData.clasificacionFiscal}
+              onValueChange={(v) => setFormData(prev => ({ ...prev, clasificacionFiscal: v }))}
+            >
+              <SelectTrigger><SelectValue placeholder="Selecciona clasificación" /></SelectTrigger>
+              <SelectContent>
+                {opcionesPara(formData.tipo === 'gasto' ? 'gasto' : 'ingreso').map(o => (
+                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              {getFiscal(formData.clasificacionFiscal).short}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2">
+                Retención
+                <InfoTip title="Retención en la fuente">
+                  <p>Valor que te retuvieron (o que practicaste) sobre este movimiento. Sirve como anticipo del impuesto en tu declaración.</p>
+                </InfoTip>
+              </Label>
+              <Input type="number" step="1" placeholder="0" value={formData.retencion} onChange={e => setFormData(p => ({ ...p, retencion: e.target.value }))} />
+            </div>
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2">
+                Soporte
+                <InfoTip title="Referencia del soporte">
+                  <p>Número de factura electrónica o comprobante. Sin soporte válido un gasto no es deducible.</p>
+                </InfoTip>
+              </Label>
+              <Input placeholder="FE-1234" value={formData.soporteRef} onChange={e => setFormData(p => ({ ...p, soporteRef: e.target.value }))} />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between rounded-lg border border-border p-3 gap-3">
+            <div className="space-y-0.5">
+              <Label className="text-sm">Dinero de terceros</Label>
+              <p className="text-xs text-muted-foreground">No es tu ingreso ni tu gasto: solo pasa por tus cuentas.</p>
+            </div>
+            <Switch checked={formData.esDeTerceros} onCheckedChange={v => setFormData(p => ({ ...p, esDeTerceros: v }))} />
+          </div>
+        </>
+      )}
+
       <div className="space-y-2">
         <Label htmlFor="descripcion">Descripción</Label>
         <Textarea
