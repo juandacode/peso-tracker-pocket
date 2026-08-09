@@ -12,6 +12,8 @@ import Index from "./pages/Index";
 import Finances from "./pages/Finances";
 import Banking from "./pages/Banking";
 import Renta from "./pages/Renta";
+import Guia from "./pages/Guia";
+import Datos from "./pages/Datos";
 import NotFound from "./pages/NotFound";
 import OAuthConsent from "./pages/OAuthConsent";
 
@@ -43,6 +45,8 @@ const AppContent = () => {
         <Route path="/finanzas" element={<Finances />} />
         <Route path="/banco" element={<Banking />} />
         <Route path="/renta" element={<Renta />} />
+        <Route path="/guia" element={<Guia />} />
+        <Route path="/datos" element={<Datos />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AppLayout>

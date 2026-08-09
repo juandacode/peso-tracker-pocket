@@ -7,6 +7,9 @@ export interface BankAccount {
   descripcion: string;
   activa: boolean;
   esPasivo: boolean;
+  esTarjetaCredito: boolean;
+  cupoTotal: number | null;
+  cuentaPagoId: string | null;
 }
 
 export interface BankMovement {
@@ -17,6 +20,10 @@ export interface BankMovement {
   monto: number;
   descripcion: string;
   saldoPosterior: number | null;
+  clasificacion: string;
+  esConciliado: boolean;
+  soporteRef: string;
+  titularTercero: string;
 }
 
 export const BANCOS_COLOMBIA = [
@@ -33,4 +40,5 @@ export const TIPOS_CUENTA = [
   'Ahorros',
   'Corriente',
   'Digital',
+  'Tarjeta de Crédito',
 ] as const;

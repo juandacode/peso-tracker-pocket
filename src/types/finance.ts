@@ -16,6 +16,10 @@ export interface FinanceRecord {
   descripcion: string;
   monto: number;
   esIngresoPasivo: boolean;
+  clasificacionFiscal: string;
+  esDeTerceros: boolean;
+  retencion: number;
+  soporteRef: string;
 }
 
 export const CATEGORIAS_INVERSION = [
