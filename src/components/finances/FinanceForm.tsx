@@ -4,6 +4,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
+import { InfoTip } from '@/components/common/InfoTip';
+import { opcionesPara, getFiscal } from '@/types/fiscal';
 import { CalendarDays } from 'lucide-react';
 import { FinanceRecord, CATEGORIAS_INGRESO, CATEGORIAS_GASTO } from '@/types/finance';
 
@@ -21,6 +24,10 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
     categoria: '',
     descripcion: '',
     monto: '',
+    clasificacionFiscal: 'no_definido',
+    esDeTerceros: false,
+    retencion: '',
+    soporteRef: '',
   });
 
   useEffect(() => {
@@ -37,6 +44,10 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
         categoria: editingRecord.categoria,
         descripcion: editingRecord.descripcion,
         monto: editingRecord.monto.toString(),
+        clasificacionFiscal: editingRecord.clasificacionFiscal || 'no_definido',
+        esDeTerceros: editingRecord.esDeTerceros ?? false,
+        retencion: editingRecord.retencion ? String(editingRecord.retencion) : '',
+        soporteRef: editingRecord.soporteRef || '',
       });
     }
   }, [editingRecord]);
@@ -61,6 +72,10 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
       descripcion: formData.descripcion,
       monto: parseFloat(formData.monto),
       esIngresoPasivo: isPasivo,
+      clasificacionFiscal: formData.clasificacionFiscal,
+      esDeTerceros: formData.esDeTerceros,
+      retencion: parseFloat(formData.retencion) || 0,
+      soporteRef: formData.soporteRef,
     };
 
     if (editingRecord && onUpdate) {
@@ -78,6 +93,10 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
       categoria: '',
       descripcion: '',
       monto: '',
+      clasificacionFiscal: 'no_definido',
+      esDeTerceros: false,
+      retencion: '',
+      soporteRef: '',
     });
     onCancelEdit?.();
   };
