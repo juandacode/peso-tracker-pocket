@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
+import { InfoTip } from '@/components/common/InfoTip';
 import { BankAccount, BANCOS_COLOMBIA, TIPOS_CUENTA } from '@/types/banking';
 
 interface AccountFormProps {
@@ -12,6 +13,7 @@ interface AccountFormProps {
   onUpdate?: (id: string, account: Omit<BankAccount, 'id'>) => void;
   editingAccount?: BankAccount | null;
   onCancelEdit?: () => void;
+  accounts?: BankAccount[];
 }
 
 export const AccountForm = ({ onSubmit, onUpdate, editingAccount, onCancelEdit }: AccountFormProps) => {
