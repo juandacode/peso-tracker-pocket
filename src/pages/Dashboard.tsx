@@ -5,7 +5,7 @@ import { useFinances } from '@/hooks/useFinances';
 import { useBanking } from '@/hooks/useBanking';
 import { useSavings } from '@/hooks/useSavings';
 import { SavingsBlock } from '@/components/dashboard/SavingsBlock';
-import { DollarSign, Building2, Wallet, TrendingUp } from 'lucide-react';
+import { DollarSign, Building2, Wallet, TrendingUp, CreditCard } from 'lucide-react';
 import {
   LineChart, Line, PieChart as RechartsPie, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
@@ -178,7 +178,7 @@ const Dashboard = () => {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatCOP(patrimonio.total)}</div>
-            <p className="text-xs text-muted-foreground">Todos los activos en COP</p>
+            <p className="text-xs text-muted-foreground">Activos en COP menos deuda de tarjetas</p>
           </CardContent>
         </Card>
 
@@ -189,7 +189,18 @@ const Dashboard = () => {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatCOP(patrimonio.bancoCOP + patrimonio.bancoUSDenCOP)}</div>
-            <p className="text-xs text-muted-foreground">{accounts.filter(a => a.activa).length} cuentas activas</p>
+            <p className="text-xs text-muted-foreground">{accounts.filter(a => a.activa && !a.esTarjetaCredito).length} cuentas activas</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Deuda Tarjetas</CardTitle>
+            <div className="p-2 rounded-lg bg-red-50"><CreditCard className="h-4 w-4 text-red-600" /></div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-red-600">-{formatCOP(patrimonio.deudaTarjetas)}</div>
+            <p className="text-xs text-muted-foreground">Resta del patrimonio total</p>
           </CardContent>
         </Card>
 
