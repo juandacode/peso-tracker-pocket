@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building2, ArrowLeftRight, BarChart3, ArrowRightLeft, CreditCard, FileSpreadsheet } from 'lucide-react';
+import { Building2, ArrowLeftRight, BarChart3, ArrowRightLeft, CreditCard, FileSpreadsheet, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useBanking } from '@/hooks/useBanking';
 import { useTransactions } from '@/hooks/useTransactions';
@@ -13,6 +13,7 @@ import { MovementList } from '@/components/banking/MovementList';
 import { TransferForm } from '@/components/banking/TransferForm';
 import { CardPaymentForm } from '@/components/banking/CardPaymentForm';
 import { BankingCharts } from '@/components/banking/BankingCharts';
+import { TercerosPanel } from '@/components/banking/TercerosPanel';
 import { exportMovementsExcel } from '@/lib/exportExcel';
 import { BankAccount } from '@/types/banking';
 
@@ -152,7 +153,7 @@ const Banking = () => {
       </div>
 
       <Tabs defaultValue="cuentas" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6">
           <TabsTrigger value="cuentas" className="flex items-center gap-2">
             <Building2 className="h-4 w-4" />
             Cuentas
@@ -168,6 +169,10 @@ const Banking = () => {
           <TabsTrigger value="tarjetas" className="flex items-center gap-2">
             <CreditCard className="h-4 w-4" />
             Tarjetas
+          </TabsTrigger>
+          <TabsTrigger value="terceros" className="flex items-center gap-2">
+            <Users className="h-4 w-4" />
+            Terceros
           </TabsTrigger>
           <TabsTrigger value="graficos" className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4" />
@@ -294,6 +299,10 @@ const Banking = () => {
 
         <TabsContent value="graficos">
           <BankingCharts accounts={accounts} movements={movements} />
+        </TabsContent>
+
+        <TabsContent value="terceros">
+          <TercerosPanel accounts={accounts} movements={movements} />
         </TabsContent>
       </Tabs>
     </div>

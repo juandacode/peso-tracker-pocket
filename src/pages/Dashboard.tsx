@@ -4,8 +4,9 @@ import { useTransactions } from '@/hooks/useTransactions';
 import { useFinances } from '@/hooks/useFinances';
 import { useBanking } from '@/hooks/useBanking';
 import { useSavings } from '@/hooks/useSavings';
+import { BOLSILLOS_TERCEROS } from '@/types/fiscal';
 import { SavingsBlock } from '@/components/dashboard/SavingsBlock';
-import { DollarSign, Building2, Wallet, TrendingUp, CreditCard } from 'lucide-react';
+import { DollarSign, Building2, Wallet, TrendingUp, CreditCard, Users } from 'lucide-react';
 import {
   LineChart, Line, PieChart as RechartsPie, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
@@ -16,7 +17,7 @@ const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4'
 const Dashboard = () => {
   const { transactions, loading: loadingTx } = useTransactions();
   const { records, loading: loadingFin } = useFinances();
-  const { accounts, loading: loadingBank } = useBanking();
+  const { accounts, movements, loading: loadingBank } = useBanking();
   const { records: savingsRecords, loading: loadingSavings } = useSavings();
 
   const loading = loadingTx || loadingFin || loadingBank || loadingSavings;
@@ -68,7 +69,17 @@ const Dashboard = () => {
     const bancoUSDenCOP = bancoUSD * lastDollarPrice;
     const totalAhorros = savingsRecords.reduce((s, r) => s + r.monto, 0);
     const deudaTarjetas = deudaTarjetasCOP + deudaTarjetasUSD * lastDollarPrice;
-    const total = bancoCOP + bancoUSDenCOP + inversionesCOP + balanceFinanzas + totalAhorros - deudaTarjetas;
+
+    // Bolsillos de terceros: están en el banco pero no son patrimonio
+    const tercerosPorEntregar = BOLSILLOS_TERCEROS.reduce((total, b) => {
+      const movs = movements.filter(m => m.clasificacion === b.value);
+      const recibido = movs.filter(m => m.tipo === 'ingreso').reduce((s, m) => s + m.monto, 0);
+      const entregado = movs.filter(m => m.tipo === 'egreso').reduce((s, m) => s + m.monto, 0);
+      return total + (recibido - entregado);
+    }, 0);
+
+    const total =
+      bancoCOP + bancoUSDenCOP + inversionesCOP + balanceFinanzas + totalAhorros - deudaTarjetas - tercerosPorEntregar;
 
     return {
       bancoCOP,
@@ -80,11 +91,12 @@ const Dashboard = () => {
       balanceFinanzas,
       totalAhorros,
       deudaTarjetas,
+      tercerosPorEntregar,
       total,
       porEntregarCOP,
       porEntregarUSDenCOP: porEntregarUSD * lastDollarPrice,
     };
-  }, [transactions, records, accounts, savingsRecords]);
+  }, [transactions, records, accounts, savingsRecords, movements]);
 
   // --- Distribución para pie chart (desglosado por cuenta) ---
   const distribution = useMemo(() => {
@@ -201,6 +213,17 @@ const Dashboard = () => {
           <CardContent>
             <div className="text-2xl font-bold text-red-600">-{formatCOP(patrimonio.deudaTarjetas)}</div>
             <p className="text-xs text-muted-foreground">Resta del patrimonio total</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Terceros por Entregar</CardTitle>
+            <div className="p-2 rounded-lg bg-amber-50"><Users className="h-4 w-4 text-amber-600" /></div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-amber-600">-{formatCOP(patrimonio.tercerosPorEntregar)}</div>
+            <p className="text-xs text-muted-foreground">Arrendo + Negocio: está en el banco, no es tuyo</p>
           </CardContent>
         </Card>
 

@@ -128,10 +128,13 @@ export const MovementForm = ({ accounts, onSubmit }: MovementFormProps) => {
         </p>
       </div>
 
-      {form.clasificacion === 'terceros' && (
+      {(form.clasificacion === 'terceros' || form.clasificacion === 'terceros_arriendo' || form.clasificacion === 'terceros_negocio') && (
         <div className="space-y-2">
           <Label>¿De quién es ese dinero?</Label>
           <Input placeholder="Nombre del tercero" value={form.titularTercero} onChange={e => setForm(p => ({ ...p, titularTercero: e.target.value }))} />
+          <p className="text-xs text-muted-foreground">
+            Este monto entra al bolsillo de terceros: suma al saldo del banco pero no a tu patrimonio.
+          </p>
         </div>
       )}
 
