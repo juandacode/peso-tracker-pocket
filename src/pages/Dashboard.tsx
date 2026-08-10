@@ -23,14 +23,22 @@ const Dashboard = () => {
 
   // --- Patrimonio total ---
   const patrimonio = useMemo(() => {
-    // Bancos COP propios (excluye cuentas "Por entregar")
+    // Bancos COP propios (excluye cuentas "Por entregar" y tarjetas de crédito)
     const bancoCOP = accounts
-      .filter(a => a.activa && a.moneda === 'COP' && !a.esPasivo)
+      .filter(a => a.activa && a.moneda === 'COP' && !a.esPasivo && !a.esTarjetaCredito)
       .reduce((s, a) => s + a.saldoActual, 0);
 
-    // Bancos USD propios (excluye pasivos)
+    // Bancos USD propios (excluye pasivos y tarjetas)
     const bancoUSD = accounts
-      .filter(a => a.activa && a.moneda === 'USD' && !a.esPasivo)
+      .filter(a => a.activa && a.moneda === 'USD' && !a.esPasivo && !a.esTarjetaCredito)
+      .reduce((s, a) => s + a.saldoActual, 0);
+
+    // Deuda de tarjetas de crédito (su saldo es la deuda) — resta al patrimonio
+    const deudaTarjetasCOP = accounts
+      .filter(a => a.activa && a.esTarjetaCredito && a.moneda === 'COP')
+      .reduce((s, a) => s + a.saldoActual, 0);
+    const deudaTarjetasUSD = accounts
+      .filter(a => a.activa && a.esTarjetaCredito && a.moneda === 'USD')
       .reduce((s, a) => s + a.saldoActual, 0);
 
     // Dinero "Por entregar" (terceros) — NO suma al patrimonio
@@ -59,7 +67,8 @@ const Dashboard = () => {
     const inversionesCOP = netUSD * lastDollarPrice;
     const bancoUSDenCOP = bancoUSD * lastDollarPrice;
     const totalAhorros = savingsRecords.reduce((s, r) => s + r.monto, 0);
-    const total = bancoCOP + bancoUSDenCOP + inversionesCOP + balanceFinanzas + totalAhorros;
+    const deudaTarjetas = deudaTarjetasCOP + deudaTarjetasUSD * lastDollarPrice;
+    const total = bancoCOP + bancoUSDenCOP + inversionesCOP + balanceFinanzas + totalAhorros - deudaTarjetas;
 
     return {
       bancoCOP,
@@ -70,6 +79,7 @@ const Dashboard = () => {
       lastDollarPrice,
       balanceFinanzas,
       totalAhorros,
+      deudaTarjetas,
       total,
       porEntregarCOP,
       porEntregarUSDenCOP: porEntregarUSD * lastDollarPrice,
@@ -80,7 +90,7 @@ const Dashboard = () => {
   const distribution = useMemo(() => {
     const items = [];
     // Cuentas bancarias propias (excluye "Por entregar")
-    for (const acc of accounts.filter(a => a.activa && !a.esPasivo)) {
+    for (const acc of accounts.filter(a => a.activa && !a.esPasivo && !a.esTarjetaCredito)) {
       const value = acc.moneda === 'USD' ? acc.saldoActual * patrimonio.lastDollarPrice : acc.saldoActual;
       if (value > 0) items.push({ name: acc.nombreBanco, value });
     }
@@ -94,7 +104,7 @@ const Dashboard = () => {
     const monthMap = new Map<string, { bancos: number; inversiones: number; finanzas: number }>();
 
     // Aggregate bank movements by month
-    for (const acc of accounts.filter(a => a.activa && !a.esPasivo)) {
+    for (const acc of accounts.filter(a => a.activa && !a.esPasivo && !a.esTarjetaCredito)) {
       const now = new Date();
       const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
       if (!monthMap.has(key)) monthMap.set(key, { bancos: 0, inversiones: 0, finanzas: 0 });
