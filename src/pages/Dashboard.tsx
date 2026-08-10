@@ -4,6 +4,7 @@ import { useTransactions } from '@/hooks/useTransactions';
 import { useFinances } from '@/hooks/useFinances';
 import { useBanking } from '@/hooks/useBanking';
 import { useSavings } from '@/hooks/useSavings';
+import { BOLSILLOS_TERCEROS } from '@/types/fiscal';
 import { SavingsBlock } from '@/components/dashboard/SavingsBlock';
 import { DollarSign, Building2, Wallet, TrendingUp, CreditCard } from 'lucide-react';
 import {
@@ -17,6 +18,7 @@ const Dashboard = () => {
   const { transactions, loading: loadingTx } = useTransactions();
   const { records, loading: loadingFin } = useFinances();
   const { accounts, loading: loadingBank } = useBanking();
+  const { movements } = useBanking();
   const { records: savingsRecords, loading: loadingSavings } = useSavings();
 
   const loading = loadingTx || loadingFin || loadingBank || loadingSavings;
@@ -68,7 +70,17 @@ const Dashboard = () => {
     const bancoUSDenCOP = bancoUSD * lastDollarPrice;
     const totalAhorros = savingsRecords.reduce((s, r) => s + r.monto, 0);
     const deudaTarjetas = deudaTarjetasCOP + deudaTarjetasUSD * lastDollarPrice;
-    const total = bancoCOP + bancoUSDenCOP + inversionesCOP + balanceFinanzas + totalAhorros - deudaTarjetas;
+
+    // Bolsillos de terceros: están en el banco pero no son patrimonio
+    const tercerosPorEntregar = BOLSILLOS_TERCEROS.reduce((total, b) => {
+      const movs = movements.filter(m => m.clasificacion === b.value);
+      const recibido = movs.filter(m => m.tipo === 'ingreso').reduce((s, m) => s + m.monto, 0);
+      const entregado = movs.filter(m => m.tipo === 'egreso').reduce((s, m) => s + m.monto, 0);
+      return total + (recibido - entregado);
+    }, 0);
+
+    const total =
+      bancoCOP + bancoUSDenCOP + inversionesCOP + balanceFinanzas + totalAhorros - deudaTarjetas - tercerosPorEntregar;
 
     return {
       bancoCOP,
@@ -80,11 +92,12 @@ const Dashboard = () => {
       balanceFinanzas,
       totalAhorros,
       deudaTarjetas,
+      tercerosPorEntregar,
       total,
       porEntregarCOP,
       porEntregarUSDenCOP: porEntregarUSD * lastDollarPrice,
     };
-  }, [transactions, records, accounts, savingsRecords]);
+  }, [transactions, records, accounts, savingsRecords, movements]);
 
   // --- Distribución para pie chart (desglosado por cuenta) ---
   const distribution = useMemo(() => {
