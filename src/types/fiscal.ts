@@ -92,6 +92,8 @@ export const opcionesPara = (tipo: 'ingreso' | 'gasto') =>
 export type ClasificacionMovimiento =
   | 'ingreso_propio'
   | 'terceros'
+  | 'terceros_arriendo'
+  | 'terceros_negocio'
   | 'gasto_negocio'
   | 'personal'
   | 'traslado'
@@ -104,7 +106,9 @@ export const CLASIFICACIONES_MOVIMIENTO: {
   detail: string;
 }[] = [
   { value: 'ingreso_propio', label: 'Ingreso propio', detail: 'Venta o pago de cliente que sí es tuyo.' },
-  { value: 'terceros', label: 'Dinero de terceros', detail: 'Entra o sale plata que no es tuya y luego entregas.' },
+  { value: 'terceros_arriendo', label: 'Terceros — Arrendo inmobiliario', detail: 'Recaudo de arriendos que luego entregas al propietario. No es tuyo.' },
+  { value: 'terceros_negocio', label: 'Terceros — Negocio', detail: 'Plata del negocio que se reparte o se gira a socios/proveedores. No es tuya.' },
+  { value: 'terceros', label: 'Terceros — Otros', detail: 'Entra o sale plata que no es tuya y luego entregas.' },
   { value: 'gasto_negocio', label: 'Gasto / costo del negocio', detail: 'Fletes, mercancía, comisiones. Requiere soporte.' },
   { value: 'personal', label: 'Gasto personal', detail: 'Consumo propio, no deducible.' },
   { value: 'traslado', label: 'Traslado interno', detail: 'Movimiento entre tus propias cuentas o a inversiones. No es ingreso ni gasto.' },
@@ -113,4 +117,26 @@ export const CLASIFICACIONES_MOVIMIENTO: {
 ];
 
 export const getClasifMov = (value?: string | null) =>
-  CLASIFICACIONES_MOVIMIENTO.find(c => c.value === value) ?? CLASIFICACIONES_MOVIMIENTO[3];
+  CLASIFICACIONES_MOVIMIENTO.find(c => c.value === value) ?? CLASIFICACIONES_MOVIMIENTO[0];
+
+/** "Bolsillos" de dinero que no es tuyo: viven dentro del saldo del banco pero NO son patrimonio. */
+export const BOLSILLOS_TERCEROS: { value: ClasificacionMovimiento; label: string; detail: string }[] = [
+  {
+    value: 'terceros_arriendo',
+    label: 'Arrendo inmobiliario',
+    detail: 'Cánones recaudados que debes entregar al propietario (menos tu comisión, que sí es ingreso propio).',
+  },
+  {
+    value: 'terceros_negocio',
+    label: 'Negocio',
+    detail: 'Recaudos del negocio que se reparten o se giran a socios y proveedores.',
+  },
+  {
+    value: 'terceros',
+    label: 'Otros terceros',
+    detail: 'Cualquier otro dinero que solo pasa por tu cuenta.',
+  },
+];
+
+export const ES_TERCEROS = (clasificacion?: string | null) =>
+  clasificacion === 'terceros' || clasificacion === 'terceros_arriendo' || clasificacion === 'terceros_negocio';
