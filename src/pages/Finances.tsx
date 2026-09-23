@@ -61,10 +61,14 @@ const Finances = () => {
       <FinanceSummaryCards records={records} />
 
       <Tabs defaultValue="registros" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="registros" className="flex items-center gap-2">
             <List className="h-4 w-4" />
             Registros
+          </TabsTrigger>
+          <TabsTrigger value="prestamos" className="flex items-center gap-2">
+            <HandCoins className="h-4 w-4" />
+            Préstamos
           </TabsTrigger>
           <TabsTrigger value="graficos" className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4" />
