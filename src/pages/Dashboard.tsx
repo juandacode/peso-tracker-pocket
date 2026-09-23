@@ -81,8 +81,11 @@ const Dashboard = () => {
       return total + (recibido - entregado);
     }, 0);
 
+    // Préstamos por cobrar: son un activo (cuentas por cobrar)
+    const prestamosPorCobrar = loans.reduce((s, l) => s + saldoPendiente(l), 0);
+
     const total =
-      bancoCOP + bancoUSDenCOP + inversionesCOP + balanceFinanzas + totalAhorros - deudaTarjetas - tercerosPorEntregar;
+      bancoCOP + bancoUSDenCOP + inversionesCOP + balanceFinanzas + totalAhorros + prestamosPorCobrar - deudaTarjetas - tercerosPorEntregar;
 
     return {
       bancoCOP,
@@ -95,11 +98,12 @@ const Dashboard = () => {
       totalAhorros,
       deudaTarjetas,
       tercerosPorEntregar,
+      prestamosPorCobrar,
       total,
       porEntregarCOP,
       porEntregarUSDenCOP: porEntregarUSD * lastDollarPrice,
     };
-  }, [transactions, records, accounts, savingsRecords, movements]);
+  }, [transactions, records, accounts, savingsRecords, movements, loans]);
 
   // --- Distribución para pie chart (desglosado por cuenta) ---
   const distribution = useMemo(() => {
