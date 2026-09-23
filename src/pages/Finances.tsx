@@ -1,19 +1,28 @@
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { DollarSign, BarChart3, List } from 'lucide-react';
+import { DollarSign, BarChart3, List, HandCoins } from 'lucide-react';
 import { useFinances } from '@/hooks/useFinances';
+import { useLoans } from '@/hooks/useLoans';
 import { useToast } from '@/hooks/use-toast';
 import { FinanceForm } from '@/components/finances/FinanceForm';
 import { FinanceList } from '@/components/finances/FinanceList';
 import { FinanceSummaryCards } from '@/components/finances/FinanceSummaryCards';
 import { FinanceCharts } from '@/components/finances/FinanceCharts';
+import { LoanForm } from '@/components/finances/LoanForm';
+import { LoanList } from '@/components/finances/LoanList';
 import { FinanceRecord } from '@/types/finance';
+import { Loan, saldoPendiente } from '@/types/loan';
 
 const Finances = () => {
   const { records, loading, addRecord, updateRecord, deleteRecord } = useFinances();
+  const { loans, loading: loadingLoans, addLoan, updateLoan, addPayment, deleteLoan } = useLoans();
   const { toast } = useToast();
   const [editing, setEditing] = useState<FinanceRecord | null>(null);
+  const [editingLoan, setEditingLoan] = useState<Loan | null>(null);
+
+  const totalPorCobrar = loans.reduce((s, l) => s + saldoPendiente(l), 0);
+  const formatCOP = (v: number) => `$${v.toLocaleString('es-CO', { maximumFractionDigits: 0 })}`;
 
   const handleAdd = async (record: Omit<FinanceRecord, 'id'>) => {
     await addRecord(record);
