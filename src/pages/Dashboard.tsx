@@ -4,9 +4,11 @@ import { useTransactions } from '@/hooks/useTransactions';
 import { useFinances } from '@/hooks/useFinances';
 import { useBanking } from '@/hooks/useBanking';
 import { useSavings } from '@/hooks/useSavings';
+import { useLoans } from '@/hooks/useLoans';
+import { saldoPendiente } from '@/types/loan';
 import { BOLSILLOS_TERCEROS } from '@/types/fiscal';
 import { SavingsBlock } from '@/components/dashboard/SavingsBlock';
-import { DollarSign, Building2, Wallet, TrendingUp, CreditCard, Users } from 'lucide-react';
+import { DollarSign, Building2, Wallet, TrendingUp, CreditCard, Users, HandCoins } from 'lucide-react';
 import {
   LineChart, Line, PieChart as RechartsPie, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
@@ -19,8 +21,9 @@ const Dashboard = () => {
   const { records, loading: loadingFin } = useFinances();
   const { accounts, movements, loading: loadingBank } = useBanking();
   const { records: savingsRecords, loading: loadingSavings } = useSavings();
+  const { loans, loading: loadingLoans } = useLoans();
 
-  const loading = loadingTx || loadingFin || loadingBank || loadingSavings;
+  const loading = loadingTx || loadingFin || loadingBank || loadingSavings || loadingLoans;
 
   // --- Patrimonio total ---
   const patrimonio = useMemo(() => {
