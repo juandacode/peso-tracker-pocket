@@ -4,9 +4,11 @@ import { useTransactions } from '@/hooks/useTransactions';
 import { useFinances } from '@/hooks/useFinances';
 import { useBanking } from '@/hooks/useBanking';
 import { useSavings } from '@/hooks/useSavings';
+import { useLoans } from '@/hooks/useLoans';
+import { saldoPendiente } from '@/types/loan';
 import { BOLSILLOS_TERCEROS } from '@/types/fiscal';
 import { SavingsBlock } from '@/components/dashboard/SavingsBlock';
-import { DollarSign, Building2, Wallet, TrendingUp, CreditCard, Users } from 'lucide-react';
+import { DollarSign, Building2, Wallet, TrendingUp, CreditCard, Users, HandCoins } from 'lucide-react';
 import {
   LineChart, Line, PieChart as RechartsPie, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
@@ -19,8 +21,9 @@ const Dashboard = () => {
   const { records, loading: loadingFin } = useFinances();
   const { accounts, movements, loading: loadingBank } = useBanking();
   const { records: savingsRecords, loading: loadingSavings } = useSavings();
+  const { loans, loading: loadingLoans } = useLoans();
 
-  const loading = loadingTx || loadingFin || loadingBank || loadingSavings;
+  const loading = loadingTx || loadingFin || loadingBank || loadingSavings || loadingLoans;
 
   // --- Patrimonio total ---
   const patrimonio = useMemo(() => {
@@ -78,8 +81,11 @@ const Dashboard = () => {
       return total + (recibido - entregado);
     }, 0);
 
+    // Préstamos por cobrar: son un activo (cuentas por cobrar)
+    const prestamosPorCobrar = loans.reduce((s, l) => s + saldoPendiente(l), 0);
+
     const total =
-      bancoCOP + bancoUSDenCOP + inversionesCOP + balanceFinanzas + totalAhorros - deudaTarjetas - tercerosPorEntregar;
+      bancoCOP + bancoUSDenCOP + inversionesCOP + balanceFinanzas + totalAhorros + prestamosPorCobrar - deudaTarjetas - tercerosPorEntregar;
 
     return {
       bancoCOP,
@@ -92,11 +98,12 @@ const Dashboard = () => {
       totalAhorros,
       deudaTarjetas,
       tercerosPorEntregar,
+      prestamosPorCobrar,
       total,
       porEntregarCOP,
       porEntregarUSDenCOP: porEntregarUSD * lastDollarPrice,
     };
-  }, [transactions, records, accounts, savingsRecords, movements]);
+  }, [transactions, records, accounts, savingsRecords, movements, loans]);
 
   // --- Distribución para pie chart (desglosado por cuenta) ---
   const distribution = useMemo(() => {
@@ -108,6 +115,7 @@ const Dashboard = () => {
     }
     if (patrimonio.inversionesCOP > 0) items.push({ name: 'Inversiones USD', value: patrimonio.inversionesCOP });
     if (patrimonio.balanceFinanzas > 0) items.push({ name: 'Balance Finanzas', value: patrimonio.balanceFinanzas });
+    if (patrimonio.prestamosPorCobrar > 0) items.push({ name: 'Préstamos por cobrar', value: patrimonio.prestamosPorCobrar });
     return items;
   }, [accounts, patrimonio]);
 
@@ -246,6 +254,17 @@ const Dashboard = () => {
           <CardContent>
             <div className="text-2xl font-bold">{formatCOP(patrimonio.balanceFinanzas)}</div>
             <p className="text-xs text-muted-foreground">Ingresos - Gastos - Inversiones</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Préstamos por Cobrar</CardTitle>
+            <div className="p-2 rounded-lg bg-amber-50"><HandCoins className="h-4 w-4 text-amber-600" /></div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{formatCOP(patrimonio.prestamosPorCobrar)}</div>
+            <p className="text-xs text-muted-foreground">Dinero que te deben: suma al patrimonio</p>
           </CardContent>
         </Card>
       </div>
