@@ -115,6 +115,7 @@ const Dashboard = () => {
     }
     if (patrimonio.inversionesCOP > 0) items.push({ name: 'Inversiones USD', value: patrimonio.inversionesCOP });
     if (patrimonio.balanceFinanzas > 0) items.push({ name: 'Balance Finanzas', value: patrimonio.balanceFinanzas });
+    if (patrimonio.prestamosPorCobrar > 0) items.push({ name: 'Préstamos por cobrar', value: patrimonio.prestamosPorCobrar });
     return items;
   }, [accounts, patrimonio]);
 
@@ -253,6 +254,17 @@ const Dashboard = () => {
           <CardContent>
             <div className="text-2xl font-bold">{formatCOP(patrimonio.balanceFinanzas)}</div>
             <p className="text-xs text-muted-foreground">Ingresos - Gastos - Inversiones</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Préstamos por Cobrar</CardTitle>
+            <div className="p-2 rounded-lg bg-amber-50"><HandCoins className="h-4 w-4 text-amber-600" /></div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{formatCOP(patrimonio.prestamosPorCobrar)}</div>
+            <p className="text-xs text-muted-foreground">Dinero que te deben: suma al patrimonio</p>
           </CardContent>
         </Card>
       </div>
