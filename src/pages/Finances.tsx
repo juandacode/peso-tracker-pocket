@@ -107,6 +107,70 @@ const Finances = () => {
           </div>
         </TabsContent>
 
+        <TabsContent value="prestamos" className="space-y-6">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">Total por cobrar</CardTitle>
+              <div className="p-2 rounded-lg bg-amber-50"><HandCoins className="h-4 w-4 text-amber-600" /></div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-amber-600">{formatCOP(totalPorCobrar)}</div>
+              <p className="text-xs text-muted-foreground">Suma a tu patrimonio en el Dashboard</p>
+            </CardContent>
+          </Card>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>{editingLoan ? 'Editar Préstamo' : 'Nuevo Préstamo'}</CardTitle>
+                <CardDescription>
+                  {editingLoan ? 'Modifica los datos del préstamo' : 'Registra dinero que prestaste y te deben'}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <LoanForm
+                  onSubmit={async (loan) => {
+                    await addLoan(loan);
+                    toast({ title: 'Préstamo guardado', description: 'El préstamo se registró correctamente.' });
+                  }}
+                  onUpdate={async (id, loan) => {
+                    await updateLoan(id, loan);
+                    setEditingLoan(null);
+                    toast({ title: 'Préstamo actualizado' });
+                  }}
+                  editingLoan={editingLoan}
+                  onCancelEdit={() => setEditingLoan(null)}
+                />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Préstamos activos</CardTitle>
+                <CardDescription>Registra abonos a medida que te pagan</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {loadingLoans ? (
+                  <p className="text-sm text-muted-foreground">Cargando préstamos...</p>
+                ) : (
+                  <LoanList
+                    loans={loans}
+                    onEdit={setEditingLoan}
+                    onDelete={async (id) => {
+                      await deleteLoan(id);
+                      toast({ title: 'Préstamo eliminado', variant: 'destructive' });
+                    }}
+                    onPayment={async (loan, abono) => {
+                      await addPayment(loan, abono);
+                      toast({ title: 'Abono registrado', description: `Se sumaron ${formatCOP(abono)} al pago de ${loan.prestatario}.` });
+                    }}
+                  />
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
         <TabsContent value="graficos">
           <FinanceCharts records={records} />
         </TabsContent>
