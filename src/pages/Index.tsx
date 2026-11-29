@@ -103,7 +103,7 @@ const Index = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-dvh bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
           <p className="text-gray-600">Cargando transacciones...</p>
@@ -129,7 +129,7 @@ const Index = () => {
 
         {/* Main Content */}
         <Tabs defaultValue="transactions" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5">
+          <TabsList className="flex w-full sm:grid sm:grid-cols-5">
             <TabsTrigger value="transactions" className="flex items-center gap-2">
               <DollarSign className="h-4 w-4" />
               Transacciones

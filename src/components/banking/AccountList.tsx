@@ -63,10 +63,10 @@ export const AccountList = ({ accounts, onEdit, onDelete }: AccountListProps) =>
                   {account.moneda === 'USD' ? 'US$' : '$'}{account.saldoActual.toLocaleString('es-CO', { minimumFractionDigits: 2 })}
                 </p>
                 <div className="flex gap-1 justify-end mt-1">
-                  <Button size="sm" variant="outline" onClick={() => onEdit(account)} className="h-7 w-7 p-0">
+                  <Button size="sm" variant="outline" onClick={() => onEdit(account)} className="h-10 w-10 sm:h-7 sm:w-7 p-0">
                     <Edit className="h-3 w-3" />
                   </Button>
-                  <Button size="sm" variant="outline" onClick={() => setDeleteDialog({ open: true, id: account.id, desc: account.nombreBanco })} className="h-7 w-7 p-0 hover:bg-destructive/10">
+                  <Button size="sm" variant="outline" onClick={() => setDeleteDialog({ open: true, id: account.id, desc: account.nombreBanco })} className="h-10 w-10 sm:h-7 sm:w-7 p-0 hover:bg-destructive/10">
                     <Trash2 className="h-3 w-3" />
                   </Button>
                 </div>

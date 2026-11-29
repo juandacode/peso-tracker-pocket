@@ -42,7 +42,7 @@ const Finances = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-dvh flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4" />
           <p className="text-muted-foreground">Cargando registros...</p>
@@ -61,7 +61,7 @@ const Finances = () => {
       <FinanceSummaryCards records={records} />
 
       <Tabs defaultValue="registros" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="flex w-full sm:grid sm:grid-cols-3">
           <TabsTrigger value="registros" className="flex items-center gap-2">
             <List className="h-4 w-4" />
             Registros

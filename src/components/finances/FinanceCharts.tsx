@@ -1,16 +1,26 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell, Legend } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, BarChart, Bar, PieChart, Pie, Cell, Legend, ReferenceLine } from 'recharts';
 import { FinanceRecord } from '@/types/finance';
-import { format, parseISO, startOfMonth } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { buildIndependenceSeries, mesesParaCruce } from '@/lib/independence';
 
-interface FinanceChartsProps {
-  records: FinanceRecord[];
-}
+const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16'];
+const cop = (v: number) => `$${Math.round(v).toLocaleString('es-CO')}`;
+const short = (v: number) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : String(v));
 
-export const FinanceCharts = ({ records }: FinanceChartsProps) => {
-  if (records.length === 0) {
+const chartConfig = {
+  ingresos: { label: 'Ingresos', color: '#10b981' },
+  gastos: { label: 'Gastos', color: '#ef4444' },
+  pasivos: { label: 'Ingresos pasivos', color: '#f59e0b' },
+  gastosProm: { label: 'Gastos (prom. 3m)', color: '#ef4444' },
+  pasivosProm: { label: 'Pasivos (prom. 3m)', color: '#f59e0b' },
+};
+
+export const FinanceCharts = ({ records }: { records: FinanceRecord[] }) => {
+  const series = buildIndependenceSeries(records, 3);
+
+  if (series.length === 0) {
     return (
       <div className="text-center py-12 text-muted-foreground">
         <p className="text-lg mb-2">No hay datos para mostrar</p>
@@ -19,144 +29,136 @@ export const FinanceCharts = ({ records }: FinanceChartsProps) => {
     );
   }
 
-  // Monthly aggregation (sin inversiones — se manejan en otros módulos)
-  const monthlyMap: Record<string, { month: string; ingresos: number; gastos: number; ingresosPasivos: number }> = {};
+  const last = series[series.length - 1];
+  const cobertura = Math.min(last.cobertura, 100);
+  const brecha = Math.max(last.gastosProm - last.pasivosProm, 0);
+  const meses = mesesParaCruce(series);
+  const independiente = last.gastosProm > 0 && last.pasivosProm >= last.gastosProm;
+  // Regla del 4%: capital que generaría tus gastos anuales
+  const capitalMeta = last.gastosProm * 12 * 25;
 
-  records.forEach(r => {
-    const key = format(startOfMonth(parseISO(r.fecha)), 'yyyy-MM');
-    if (!monthlyMap[key]) {
-      monthlyMap[key] = { month: format(parseISO(r.fecha), 'MMM yyyy', { locale: es }), ingresos: 0, gastos: 0, ingresosPasivos: 0 };
-    }
-    if (r.tipo === 'ingreso') {
-      monthlyMap[key].ingresos += r.monto;
-      if (r.esIngresoPasivo) monthlyMap[key].ingresosPasivos += r.monto;
-    } else if (r.tipo === 'gasto') {
-      monthlyMap[key].gastos += r.monto;
-    }
-  });
-
-  const monthlyData = Object.entries(monthlyMap)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([, v]) => v);
-
-  // Crossover chart
-  const crossoverData = monthlyData.map((m, i) => {
-    const avgGastos = monthlyData.slice(0, i + 1).reduce((s, d) => s + d.gastos, 0) / (i + 1);
-    const avgPasivos = monthlyData.slice(0, i + 1).reduce((s, d) => s + d.ingresosPasivos, 0) / (i + 1);
-    return {
-      month: m.month,
-      ingresosTotales: m.ingresos,
-      gastosMensuales: Math.round(avgGastos),
-      ingresosPasivos: Math.round(avgPasivos),
-    };
-  });
-
-  // Category breakdown for expenses
   const catMap: Record<string, number> = {};
-  records.filter(r => r.tipo === 'gasto').forEach(r => {
-    catMap[r.categoria] = (catMap[r.categoria] || 0) + r.monto;
-  });
-  const categoryData = Object.entries(catMap).map(([name, value]) => ({ name, value }));
-  const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16'];
-
-  const chartConfig = {
-    ingresos: { label: 'Ingresos', color: '#10b981' },
-    gastos: { label: 'Gastos', color: '#ef4444' },
-    ingresosTotales: { label: 'Ingresos Totales', color: '#10b981' },
-    ingresosPasivos: { label: 'Ingresos Pasivos', color: '#f59e0b' },
-    gastosMensuales: { label: 'Gastos Mensuales (promedio)', color: '#ef4444' },
-  };
+  records
+    .filter(r => r.tipo === 'gasto' && !r.esDeTerceros)
+    .forEach(r => { catMap[r.categoria] = (catMap[r.categoria] || 0) + r.monto; });
+  const categoryData = Object.entries(catMap)
+    .map(([name, value]) => ({ name, value }))
+    .sort((a, b) => b.value - a.value);
 
   return (
     <div className="space-y-6 w-full overflow-x-hidden">
-      {/* Monthly Trends */}
+      {/* Progreso hacia la independencia */}
       <Card>
-        <CardHeader className="px-3 sm:px-6">
-          <CardTitle className="text-base sm:text-lg">Tendencias Mensuales</CardTitle>
-          <CardDescription className="text-xs sm:text-sm">Ingresos, Gastos e Ingresos Pasivos mes a mes</CardDescription>
+        <CardHeader className="px-4 sm:px-6">
+          <CardTitle className="text-base sm:text-lg">🎯 Independencia financiera</CardTitle>
+          <CardDescription>Ingresos pasivos vs. gastos (promedio de los últimos 3 meses)</CardDescription>
         </CardHeader>
-        <CardContent className="px-1 sm:px-6">
-          <ChartContainer config={chartConfig} className="h-[300px] sm:h-[300px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={monthlyData} margin={{ top: 5, right: 5, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" tick={{ fontSize: 10 }} />
-                <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => v >= 1000000 ? `${(v/1000000).toFixed(1)}M` : v >= 1000 ? `${(v/1000).toFixed(0)}K` : v} />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="ingresos" fill="#10b981" name="Ingresos" />
-                <Bar dataKey="gastos" fill="#ef4444" name="Gastos" />
-                <Bar dataKey="ingresosPasivos" fill="#f59e0b" name="Ingresos Pasivos" />
-              </BarChart>
-            </ResponsiveContainer>
-          </ChartContainer>
-        </CardContent>
-      </Card>
-
-      {/* Crossover Point */}
-      <Card>
-        <CardHeader className="px-3 sm:px-6">
-          <CardTitle className="text-base sm:text-lg">🎯 Punto de Cruce — Independencia Financiera</CardTitle>
-          <CardDescription className="text-xs sm:text-sm">
-            Cuando tus ingresos pasivos superen tus gastos mensuales, habrás alcanzado la independencia financiera
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="px-1 sm:px-6">
-          <ChartContainer config={chartConfig} className="h-[300px] sm:h-[300px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={crossoverData} margin={{ top: 5, right: 5, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" tick={{ fontSize: 10 }} />
-                <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => v >= 1000000 ? `${(v/1000000).toFixed(1)}M` : v >= 1000 ? `${(v/1000).toFixed(0)}K` : v} />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Line type="monotone" dataKey="ingresosTotales" stroke="#10b981" strokeWidth={2} dot={{ r: 3 }} name="Ingresos Totales" />
-                <Line type="monotone" dataKey="gastosMensuales" stroke="#ef4444" strokeWidth={2} dot={{ r: 3 }} name="Gastos Mensuales (prom.)" />
-                <Line type="monotone" dataKey="ingresosPasivos" stroke="#f59e0b" strokeWidth={2} dot={{ r: 3 }} name="Ingresos Pasivos (prom.)" />
-              </LineChart>
-            </ResponsiveContainer>
-          </ChartContainer>
-          {crossoverData.length > 0 && (
-            <div className="mt-4 p-3 sm:p-4 rounded-lg bg-accent/50 border">
-              <p className="text-xs sm:text-sm font-medium">
-                {crossoverData[crossoverData.length - 1].ingresosPasivos >= crossoverData[crossoverData.length - 1].gastosMensuales
-                  ? '🎉 ¡Felicidades! Tus ingresos pasivos cubren tus gastos. ¡Has alcanzado el punto de cruce!'
-                  : `📊 Tus ingresos pasivos cubren el ${Math.round((crossoverData[crossoverData.length - 1].ingresosPasivos / (crossoverData[crossoverData.length - 1].gastosMensuales || 1)) * 100)}% de tus gastos mensuales. ¡Sigue avanzando!`
-                }
-              </p>
+        <CardContent className="px-4 sm:px-6 space-y-4">
+          <div>
+            <div className="flex items-end justify-between mb-2">
+              <span className="text-3xl font-bold">{last.cobertura.toFixed(0)}%</span>
+              <span className="text-xs text-muted-foreground">de tus gastos cubiertos</span>
             </div>
-          )}
+            <Progress value={cobertura} className="h-3" />
+          </div>
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="rounded-lg border p-3">
+              <p className="text-xs text-muted-foreground">Gastos / mes</p>
+              <p className="font-semibold truncate">{cop(last.gastosProm)}</p>
+            </div>
+            <div className="rounded-lg border p-3">
+              <p className="text-xs text-muted-foreground">Pasivos / mes</p>
+              <p className="font-semibold truncate text-amber-600">{cop(last.pasivosProm)}</p>
+            </div>
+            <div className="rounded-lg border p-3">
+              <p className="text-xs text-muted-foreground">Te faltan / mes</p>
+              <p className="font-semibold truncate">{independiente ? '$0' : cop(brecha)}</p>
+            </div>
+            <div className="rounded-lg border p-3">
+              <p className="text-xs text-muted-foreground">Capital meta (4%)</p>
+              <p className="font-semibold truncate">{cop(capitalMeta)}</p>
+            </div>
+          </div>
+          <p className="text-sm rounded-lg bg-accent/50 border p-3">
+            {independiente
+              ? '🎉 Tus ingresos pasivos ya cubren tus gastos. ¡Punto de cruce alcanzado!'
+              : meses === null
+                ? 'Aún no hay una tendencia creciente de ingresos pasivos para estimar el cruce.'
+                : `📈 Con la tendencia actual, cruzarías en ~${meses} ${meses === 1 ? 'mes' : 'meses'}.`}
+          </p>
         </CardContent>
       </Card>
 
-      {/* Category Breakdown */}
+      {/* Punto de cruce */}
+      <Card>
+        <CardHeader className="px-4 sm:px-6">
+          <CardTitle className="text-base sm:text-lg">Punto de cruce</CardTitle>
+          <CardDescription>Cuando la línea amarilla supere a la roja, eres independiente</CardDescription>
+        </CardHeader>
+        <CardContent className="px-1 sm:px-6">
+          <ChartContainer config={chartConfig} className="h-[260px] w-full">
+            <LineChart data={series} margin={{ top: 5, right: 10, left: -15, bottom: 5 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="label" tick={{ fontSize: 10 }} interval="preserveStartEnd" minTickGap={24} />
+              <YAxis tick={{ fontSize: 10 }} tickFormatter={short} width={48} />
+              <ChartTooltip content={<ChartTooltipContent />} />
+              <Legend wrapperStyle={{ fontSize: 11 }} />
+              <ReferenceLine y={0} stroke="#999" />
+              <Line type="monotone" dataKey="gastosProm" stroke="#ef4444" strokeWidth={2} dot={false} name="Gastos (prom. 3m)" />
+              <Line type="monotone" dataKey="pasivosProm" stroke="#f59e0b" strokeWidth={2} dot={false} name="Pasivos (prom. 3m)" />
+            </LineChart>
+          </ChartContainer>
+        </CardContent>
+      </Card>
+
+      {/* Tendencias mensuales */}
+      <Card>
+        <CardHeader className="px-4 sm:px-6">
+          <CardTitle className="text-base sm:text-lg">Tendencias mensuales</CardTitle>
+          <CardDescription>Incluye meses sin movimientos (en cero)</CardDescription>
+        </CardHeader>
+        <CardContent className="px-1 sm:px-6">
+          <ChartContainer config={chartConfig} className="h-[260px] w-full">
+            <BarChart data={series} margin={{ top: 5, right: 10, left: -15, bottom: 5 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="label" tick={{ fontSize: 10 }} interval="preserveStartEnd" minTickGap={24} />
+              <YAxis tick={{ fontSize: 10 }} tickFormatter={short} width={48} />
+              <ChartTooltip content={<ChartTooltipContent />} />
+              <Legend wrapperStyle={{ fontSize: 11 }} />
+              <Bar dataKey="ingresos" fill="#10b981" name="Ingresos" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="gastos" fill="#ef4444" name="Gastos" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="pasivos" fill="#f59e0b" name="Pasivos" radius={[3, 3, 0, 0]} />
+            </BarChart>
+          </ChartContainer>
+        </CardContent>
+      </Card>
+
+      {/* Gastos por categoría: leyenda en vez de etiquetas (no caben en 402 pt) */}
       {categoryData.length > 0 && (
         <Card>
-          <CardHeader className="px-3 sm:px-6">
-            <CardTitle className="text-base sm:text-lg">Gastos por Categoría</CardTitle>
+          <CardHeader className="px-4 sm:px-6">
+            <CardTitle className="text-base sm:text-lg">Gastos por categoría</CardTitle>
           </CardHeader>
-          <CardContent className="px-1 sm:px-6">
-            <ChartContainer config={chartConfig} className="h-[300px] sm:h-[300px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-                  <Pie
-                    data={categoryData}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                    outerRadius="70%"
-                    dataKey="value"
-                  >
-                    {categoryData.map((_, i) => (
-                      <Cell key={i} fill={COLORS[i % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                </PieChart>
-              </ResponsiveContainer>
+          <CardContent className="px-4 sm:px-6 space-y-4">
+            <ChartContainer config={chartConfig} className="h-[220px] w-full">
+              <PieChart>
+                <Pie data={categoryData} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="85%" paddingAngle={2}>
+                  {categoryData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                </Pie>
+                <ChartTooltip content={<ChartTooltipContent />} />
+              </PieChart>
             </ChartContainer>
+            <ul className="space-y-1.5 text-sm">
+              {categoryData.map((c, i) => (
+                <li key={c.name} className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ background: COLORS[i % COLORS.length] }} />
+                    <span className="truncate">{c.name}</span>
+                  </span>
+                  <span className="text-muted-foreground shrink-0">{cop(c.value)}</span>
+                </li>
+              ))}
+            </ul>
           </CardContent>
         </Card>
       )}

@@ -101,3 +101,10 @@
     @apply bg-background text-foreground;
   }
 }
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}

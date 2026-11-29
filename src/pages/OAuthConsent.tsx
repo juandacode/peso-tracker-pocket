@@ -70,7 +70,7 @@ export default function OAuthConsent() {
   }
 
   const shell = (children: React.ReactNode) => (
-    <main className="min-h-screen flex items-center justify-center p-4 bg-background">
+    <main className="min-h-dvh flex items-center justify-center p-4 bg-background">
       <Card className="w-full max-w-md">{children}</Card>
     </main>
   );

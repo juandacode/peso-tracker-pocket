@@ -97,10 +97,10 @@ export const LoanList = ({ loans, onEdit, onDelete, onPayment }: LoanListProps) 
                     Abono
                   </Button>
                 )}
-                <Button size="sm" variant="ghost" onClick={() => onEdit(loan)}>
+                <Button size="sm" variant="ghost" className="h-10 w-10 sm:h-8 sm:w-8 p-0" onClick={() => onEdit(loan)}>
                   <Pencil className="h-4 w-4" />
                 </Button>
-                <Button size="sm" variant="ghost" className="text-destructive" onClick={() => onDelete(loan.id)}>
+                <Button size="sm" variant="ghost" className="h-10 w-10 sm:h-8 sm:w-8 p-0 text-destructive" onClick={() => onDelete(loan.id)}>
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>

@@ -155,7 +155,7 @@ const Renta = () => {
       </div>
 
       <Tabs defaultValue="patrimonio" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="flex w-full sm:grid sm:grid-cols-2">
           <TabsTrigger value="patrimonio" className="flex items-center gap-2">
             <Landmark className="h-4 w-4" /> Patrimonio
           </TabsTrigger>

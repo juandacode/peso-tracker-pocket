@@ -12,7 +12,7 @@ interface InvestmentChartsProps {
 
 export const InvestmentCharts = ({ transactions }: InvestmentChartsProps) => {
   // Preparar datos para gráfico de evolución temporal
-  const timelineData = transactions
+  const timelineData = [...transactions]
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     .reduce((acc, transaction, index) => {
       const prevBalance = index > 0 ? acc[index - 1].balanceUSD : 0;
@@ -31,7 +31,7 @@ export const InvestmentCharts = ({ transactions }: InvestmentChartsProps) => {
     }, [] as any[]);
 
   // Datos para gráfico de precios del dólar
-  const dollarPriceData = transactions
+  const dollarPriceData = [...transactions]
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     .map(t => ({
       date: format(new Date(t.date), 'dd/MM', { locale: es }),

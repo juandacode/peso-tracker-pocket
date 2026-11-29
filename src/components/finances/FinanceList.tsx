@@ -67,14 +67,14 @@ export const FinanceList = ({ records, onEdit, onDelete }: FinanceListProps) => 
                       {new Date(record.fecha).toLocaleDateString('es-CO')}
                     </span>
                     <div className="flex gap-1">
-                      <Button size="sm" variant="outline" onClick={() => onEdit(record)} className="h-7 w-7 p-0">
+                      <Button size="sm" variant="outline" onClick={() => onEdit(record)} className="h-10 w-10 sm:h-7 sm:w-7 p-0">
                         <span className="text-xs">✏️</span>
                       </Button>
                       <Button
                         size="sm"
                         variant="outline"
                         onClick={() => setDeleteDialog({ open: true, id: record.id, desc: record.descripcion || record.categoria })}
-                        className="h-7 w-7 p-0 hover:bg-destructive/10 hover:border-destructive/30"
+                        className="h-10 w-10 sm:h-7 sm:w-7 p-0 hover:bg-destructive/10 hover:border-destructive/30"
                       >
                         <span className="text-xs">🗑️</span>
                       </Button>

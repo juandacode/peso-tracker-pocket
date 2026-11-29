@@ -85,7 +85,7 @@ export const TransactionList = ({ transactions, onEdit, onDelete }: TransactionL
                       size="sm"
                       variant="outline"
                       onClick={() => onEdit(transaction)}
-                      className="h-7 w-7 p-0"
+                      className="h-10 w-10 sm:h-7 sm:w-7 p-0"
                     >
                       <span className="text-xs">✏️</span>
                     </Button>
@@ -93,7 +93,7 @@ export const TransactionList = ({ transactions, onEdit, onDelete }: TransactionL
                       size="sm"
                       variant="outline"
                       onClick={() => handleDeleteClick(transaction)}
-                      className="h-7 w-7 p-0 hover:bg-red-50 hover:border-red-200"
+                      className="h-10 w-10 sm:h-7 sm:w-7 p-0 hover:bg-red-50 hover:border-red-200"
                     >
                       <span className="text-xs">🗑️</span>
                     </Button>

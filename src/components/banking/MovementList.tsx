@@ -60,7 +60,7 @@ export const MovementList = ({ movements, accounts, onDelete }: MovementListProp
                     {mov.saldoPosterior !== null && (
                       <p className="text-xs text-muted-foreground">Saldo: {account?.moneda === 'USD' ? 'US$' : '$'}{mov.saldoPosterior.toLocaleString('es-CO', { minimumFractionDigits: 2 })}</p>
                     )}
-                    <Button size="sm" variant="outline" onClick={() => setDeleteDialog({ open: true, id: mov.id, desc: mov.descripcion || 'movimiento' })} className="h-6 w-6 p-0 mt-1 hover:bg-destructive/10">
+                    <Button size="sm" variant="outline" onClick={() => setDeleteDialog({ open: true, id: mov.id, desc: mov.descripcion || 'movimiento' })} className="h-10 w-10 sm:h-6 sm:w-6 p-0 mt-1 hover:bg-destructive/10">
                       <Trash2 className="h-3 w-3" />
                     </Button>
                   </div>

@@ -7,12 +7,13 @@ interface FinanceSummaryCardsProps {
 }
 
 export const FinanceSummaryCards = ({ records }: FinanceSummaryCardsProps) => {
-  const totalIngresos = records.filter(r => r.tipo === 'ingreso').reduce((s, r) => s + r.monto, 0);
-  const totalGastos = records.filter(r => r.tipo === 'gasto').reduce((s, r) => s + r.monto, 0);
+  const own = records.filter(r => !r.esDeTerceros);
+  const totalIngresos = own.filter(r => r.tipo === 'ingreso').reduce((s, r) => s + r.monto, 0);
+  const totalGastos = own.filter(r => r.tipo === 'gasto').reduce((s, r) => s + r.monto, 0);
   const balance = totalIngresos - totalGastos;
-  const ingresosPasivos = records.filter(r => r.tipo === 'ingreso' && r.esIngresoPasivo).reduce((s, r) => s + r.monto, 0);
+  const ingresosPasivos = own.filter(r => r.tipo === 'ingreso' && r.esIngresoPasivo).reduce((s, r) => s + r.monto, 0);
 
-  const fmt = (v: number) => `$${v.toLocaleString('es-CO')} COP`;
+  const fmt = (v: number) => `$${v.toLocaleString('es-CO')}`;
 
   const cards = [
     { title: 'Total Ingresos', value: fmt(totalIngresos), icon: TrendingUp, color: 'text-emerald-600', bg: 'bg-emerald-50' },
@@ -32,7 +33,7 @@ export const FinanceSummaryCards = ({ records }: FinanceSummaryCardsProps) => {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-xl font-bold">{c.value}</div>
+            <div className="text-lg sm:text-xl font-bold truncate">{c.value}<span className="hidden sm:inline"> COP</span></div>
           </CardContent>
         </Card>
       ))}

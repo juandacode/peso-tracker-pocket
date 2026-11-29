@@ -56,10 +56,10 @@ export function PatrimonioTable({ items, onEdit, onDelete }: Props) {
                   <div className="text-right shrink-0">
                     <p className="text-sm font-semibold">{cop(item.valorCop)}</p>
                     <div className="flex justify-end gap-1 mt-1">
-                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onEdit(item)}>
+                      <Button variant="ghost" size="icon" className="h-10 w-10 sm:h-7 sm:w-7" onClick={() => onEdit(item)}>
                         <Pencil className="h-3.5 w-3.5" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onDelete(item.id)}>
+                      <Button variant="ghost" size="icon" className="h-10 w-10 sm:h-7 sm:w-7" onClick={() => onDelete(item.id)}>
                         <Trash2 className="h-3.5 w-3.5 text-destructive" />
                       </Button>
                     </div>
