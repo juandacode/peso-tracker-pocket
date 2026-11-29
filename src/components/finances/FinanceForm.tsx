@@ -8,6 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { InfoTip } from '@/components/common/InfoTip';
 import { opcionesPara, getFiscal } from '@/types/fiscal';
 import { CalendarDays } from 'lucide-react';
+import { esCategoriaPasiva } from '@/types/finance';
 import { FinanceRecord, CATEGORIAS_INGRESO, CATEGORIAS_GASTO } from '@/types/finance';
 
 interface FinanceFormProps {
@@ -63,7 +64,9 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
     e.preventDefault();
     if (!formData.tipo || !formData.categoria || !formData.monto) return;
 
-    const isPasivo = formData.tipo === 'ingreso_pasivo';
+    const isPasivo =
+      formData.tipo === 'ingreso_pasivo' ||
+      (formData.tipo === 'ingreso' && esCategoriaPasiva(formData.categoria));
 
     const recordData: Omit<FinanceRecord, 'id'> = {
       fecha: formData.fecha,
@@ -159,6 +162,9 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
               ))}
             </SelectContent>
           </Select>
+          {formData.tipo === 'ingreso' && esCategoriaPasiva(formData.categoria) && (
+            <p className="text-xs text-amber-600">⚡ Se contará como ingreso pasivo automáticamente.</p>
+          )}
         </div>
       )}
 
@@ -167,6 +173,7 @@ export const FinanceForm = ({ onSubmit, onUpdate, editingRecord, onCancelEdit }:
         <Input
           id="monto"
           type="number"
+          inputMode="numeric"
           step="1"
           placeholder="0"
           value={formData.monto}

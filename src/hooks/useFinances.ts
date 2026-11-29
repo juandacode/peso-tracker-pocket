@@ -142,5 +142,11 @@ export const useFinances = () => {
     fetchRecords();
   }, [user]);
 
+  useEffect(() => {
+    const handler = () => { fetchRecords(); };
+    window.addEventListener('finanzas:changed', handler);
+    return () => window.removeEventListener('finanzas:changed', handler);
+  }, [user]);
+
   return { records, loading, addRecord, updateRecord, deleteRecord, refetch: fetchRecords };
 };

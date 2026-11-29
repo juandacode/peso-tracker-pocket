@@ -34,11 +34,17 @@ export const CATEGORIAS_INVERSION = [
 export const CATEGORIAS_INGRESO = [
   'Salario',
   'Freelance',
-  'Inversiones',
   'Arriendos',
+  'Intereses CDT',
+  'Inversiones',
   'Dividendos',
   'Otros ingresos',
 ] as const;
+
+/** Categorías que cuentan como ingreso pasivo. Para sumar acciones más adelante, agrégalas aquí. */
+export const CATEGORIAS_PASIVAS: readonly string[] = ['Arriendos', 'Intereses CDT'];
+
+export const esCategoriaPasiva = (categoria: string) => CATEGORIAS_PASIVAS.includes(categoria);
 
 export const CATEGORIAS_GASTO = [
   'Vivienda',

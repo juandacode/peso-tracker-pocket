@@ -1,8 +1,11 @@
+import { useState } from 'react';
+import { QuickExpenseDrawer } from '@/components/finances/QuickExpenseDrawer';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from './AppSidebar';
 import { MobileTabBar } from './MobileTabBar';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
+  const [quickOpen, setQuickOpen] = useState(false);
   return (
     <SidebarProvider>
       <div className="min-h-dvh flex w-full">
@@ -20,7 +23,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </main>
         </div>
       </div>
-      <MobileTabBar />
+      <MobileTabBar onAdd={() => setQuickOpen(true)} />
+      <QuickExpenseDrawer open={quickOpen} onOpenChange={setQuickOpen} />
     </SidebarProvider>
   );
 }
