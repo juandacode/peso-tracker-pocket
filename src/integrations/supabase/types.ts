@@ -30,6 +30,7 @@ export type Database = {
           tipo_cuenta: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           created_at?: string
@@ -86,6 +87,7 @@ export type Database = {
           titular_tercero: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           clasificacion?: string
@@ -142,6 +144,7 @@ export type Database = {
           tipo: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           categoria: string
           clasificacion_fiscal?: string
@@ -192,6 +195,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           acciones?: number
           comision_usd?: number
@@ -241,6 +245,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descripcion?: string | null
@@ -277,6 +282,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           anio: number
           created_at?: string
@@ -315,6 +321,7 @@ export type Database = {
           valor_cop: number
           valor_origen: number
         }
+        ComputedFields: never
         Insert: {
           anio: number
           categoria: string
@@ -360,6 +367,7 @@ export type Database = {
           monto: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descripcion?: string | null
@@ -391,6 +399,7 @@ export type Database = {
           total_pesos_cop: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descripcion?: string | null
