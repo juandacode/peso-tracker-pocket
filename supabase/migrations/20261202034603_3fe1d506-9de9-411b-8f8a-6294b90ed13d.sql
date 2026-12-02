@@ -1,0 +1,1 @@
+UPDATE public.income_expenses SET es_ingreso_pasivo = true WHERE tipo = 'ingreso' AND categoria IN ('Arriendos','Intereses CDT') AND es_de_terceros = false;

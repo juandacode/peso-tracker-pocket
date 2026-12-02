@@ -166,5 +166,12 @@ export const useBanking = () => {
     fetchData();
   }, [user]);
 
-  return { accounts, movements, loading, addAccount, updateAccount, deleteAccount, addMovement, deleteMovement, refetch: fetchData };
+  const setConciliado = async (ids: string[], value: boolean) => {
+    if (!user || ids.length === 0) return;
+    const { error } = await supabase.from('bank_movements').update({ es_conciliado: value }).in('id', ids);
+    if (error) throw error;
+    setMovements(prev => prev.map(m => (ids.includes(m.id) ? { ...m, esConciliado: value } : m)));
+  };
+
+  return { accounts, movements, loading, addAccount, updateAccount, deleteAccount, addMovement, deleteMovement, setConciliado, refetch: fetchData };
 };

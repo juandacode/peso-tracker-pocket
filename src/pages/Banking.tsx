@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building2, ArrowLeftRight, BarChart3, ArrowRightLeft, CreditCard, FileSpreadsheet, Users } from 'lucide-react';
+import { Building2, ArrowLeftRight, BarChart3, ArrowRightLeft, CreditCard, FileSpreadsheet, Users, CheckCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useBanking } from '@/hooks/useBanking';
 import { useTransactions } from '@/hooks/useTransactions';
@@ -13,12 +13,13 @@ import { MovementList } from '@/components/banking/MovementList';
 import { TransferForm } from '@/components/banking/TransferForm';
 import { CardPaymentForm } from '@/components/banking/CardPaymentForm';
 import { BankingCharts } from '@/components/banking/BankingCharts';
+import { ConciliacionPanel } from '@/components/banking/ConciliacionPanel';
 import { TercerosPanel } from '@/components/banking/TercerosPanel';
 import { exportMovementsExcel } from '@/lib/exportExcel';
 import { BankAccount } from '@/types/banking';
 
 const Banking = () => {
-  const { accounts, movements, loading, addAccount, updateAccount, deleteAccount, addMovement, deleteMovement } = useBanking();
+  const { accounts, movements, loading, addAccount, updateAccount, deleteAccount, addMovement, deleteMovement, setConciliado } = useBanking();
   const { addTransaction } = useTransactions();
   const { toast } = useToast();
   const [editingAccount, setEditingAccount] = useState<BankAccount | null>(null);
@@ -153,7 +154,7 @@ const Banking = () => {
       </div>
 
       <Tabs defaultValue="cuentas" className="space-y-6">
-        <TabsList className="flex w-full sm:grid sm:grid-cols-6">
+        <TabsList className="flex w-full sm:grid sm:grid-cols-7">
           <TabsTrigger value="cuentas" className="flex items-center gap-2">
             <Building2 className="h-4 w-4" />
             Cuentas
@@ -173,6 +174,10 @@ const Banking = () => {
           <TabsTrigger value="terceros" className="flex items-center gap-2">
             <Users className="h-4 w-4" />
             Terceros
+          </TabsTrigger>
+          <TabsTrigger value="conciliacion" className="flex items-center gap-2">
+            <CheckCheck className="h-4 w-4" />
+            <span>Conciliación</span>
           </TabsTrigger>
           <TabsTrigger value="graficos" className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4" />
@@ -299,6 +304,10 @@ const Banking = () => {
 
         <TabsContent value="graficos">
           <BankingCharts accounts={accounts} movements={movements} />
+        </TabsContent>
+
+        <TabsContent value="conciliacion">
+          <ConciliacionPanel accounts={accounts} movements={movements} onSetConciliado={setConciliado} />
         </TabsContent>
 
         <TabsContent value="terceros">
