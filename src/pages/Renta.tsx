@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Landmark, Scale, Download, RefreshCw } from 'lucide-react';
+import { exportRentaAnual } from '@/lib/exportRenta';
 import { useRenta } from '@/hooks/useRenta';
 import { useBanking } from '@/hooks/useBanking';
 import { useTransactions } from '@/hooks/useTransactions';
@@ -113,21 +114,7 @@ const Renta = () => {
     });
   };
 
-  const handleExport = () => {
-    const header = ['anio', 'corte', 'naturaleza', 'categoria', 'descripcion', 'moneda', 'valor_origen', 'trm', 'valor_cop', 'notas'];
-    const rows = items.map((i) =>
-      [i.anio, CORTE_LABEL[i.corte], i.naturaleza, i.categoria, i.descripcion, i.moneda, i.valorOrigen, i.tasaCambio ?? '', i.valorCop, i.notas]
-        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-        .join(','),
-    );
-    const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `patrimonio-renta-${anio}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
+  const handleExport = () => exportRentaAnual(anio, items, records, trm);
 
   return (
     <div className="p-2 sm:p-4 max-w-7xl mx-auto overflow-x-hidden w-full">
@@ -148,8 +135,8 @@ const Renta = () => {
               </SelectContent>
             </Select>
           </div>
-          <Button variant="outline" onClick={handleExport} disabled={items.length === 0}>
-            <Download className="h-4 w-4 mr-2" /> Exportar
+          <Button variant="outline" onClick={handleExport} title="Excel del año para declarar">
+            <Download className="h-4 w-4 mr-2" /> Excel del año
           </Button>
         </div>
       </div>
